@@ -1,5 +1,7 @@
 """Build the hues.la website and los-angeles.css package using Python stdlib only."""
 
+import csv
+import io
 import json
 import re
 import shutil
@@ -92,6 +94,15 @@ def stylesheet(palette):
     return "\n".join(lines) + "\n}\n"
 
 
+def csv_export(palette):
+    buf = io.StringIO()
+    fieldnames = list(palette.rows[0].keys())
+    writer = csv.DictWriter(buf, fieldnames=fieldnames, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(palette.rows)
+    return buf.getvalue()
+
+
 def validate_card_references(palette):
     missing = {
         name
@@ -114,6 +125,7 @@ def build_web(palette=None, *, out_dir=OUT, studio_dir=STUDIO, csv_path=CSV_PATH
     for folder in (site, package):
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "los-angeles.css").write_text(css_text, encoding="utf-8")
+    (site / "los-angeles.csv").write_text(csv_export(palette), encoding="utf-8")
 
     entries = [
         {"name": r["name"], "variable": r["variable"], "hex": r["hex"], "group": r["palette"]}

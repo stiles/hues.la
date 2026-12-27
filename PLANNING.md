@@ -15,11 +15,16 @@ Publish the free [website](output/site/index.html) at `hues.la`, with all 75 col
 - [x] Use the pixel sunset on the main site and shorten labels that wrap.
 - [ ] Check the close color pairs in print. After launch, keep published variable names and colors unchanged.
 - [ ] Show the readable name, CSS variable and hex code for each color on the website.
+- [ ] Clarify the purpose of the postcards: are they whimsical LA stories meant to be shared, or mini palettes people would actually use in a project? Right now they don’t have a coherent purpose—explore what they’re for and refine before building out stamps and social previews.
 - [ ] Add the illustrated stamps to the website’s postcards. Give each postcard a link and a social preview image showing its stamp, title and five colors.
 - [ ] Add a print section with previews of the [20 × 30 poster](output/pdf/03-css-variables.pdf) and the [postcard sheet](output/pdf/04-postcards.pdf). Also offer the [individual 6 × 4-inch postcards](output/pdf/postcard-fronts-6x4.pdf). Add a small `hues.la` credit to the prints.
+- [ ] Offer different poster sizes: make an 8 × 10 print as a more accessible option alongside the larger 20 × 30 poster.
+- [ ] Add an About page explaining why `hues.la` exists — inspired by my daughter’s Christmas gift to her mom and my love of Los Angeles and its glow.
 - [ ] Complete the accessibility and print checks below.
 - [ ] Add a short note explaining how people can reuse the CSS and the prints.
 - [ ] Check the site on a phone and with a keyboard. Test search, copying, postcard links and downloads.
+- [ ] Pre-launch SEO and sharing polish: review title, meta description, canonical URL, Open Graph / social share image and copy, `robots.txt`, `sitemap.xml`, favicons / touch icon, and custom 404 page.
+- [ ] Set up privacy-friendly analytics before launch.
 - [ ] Deploy only `output/site/` to a static host. Check the preview, then connect `hues.la`, which is registered through Namecheap. Preserve existing DNS records that the site doesn’t need to change.
 
 ## Palette draft
