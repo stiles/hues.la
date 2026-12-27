@@ -4,11 +4,9 @@ Run with Python 3.11+ on macOS. Requires reportlab, pypdf, JetBrains Mono
 Regular in ~/Library/Fonts, and Poppler's pdftocairo for previews.
 """
 
-import csv
 import json
 import re
 import shutil
-import unicodedata
 from io import BytesIO
 from math import cos, pi, sin
 from pathlib import Path
@@ -27,6 +25,11 @@ from reportlab.pdfbase import pdfmetrics as fonts
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 
+if __package__:
+    from .palette import display_groups, read_colors
+else:
+    from palette import display_groups, read_colors
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output"
 PDF = OUT / "pdf"
@@ -36,89 +39,32 @@ W, H = 20 * 72, 30 * 72
 WHITE, INK = "#FFFFFF", "#191C1B"
 PAPER = "#FAF8F3"
 ACCENT = "#D9482F"
-with (ROOT / "studio/colors.csv").open(encoding="utf-8") as raw:
-    ROWS = list(csv.DictReader(raw))
-COLORS = {entry["name"]: entry["hex"] for entry in ROWS}
-GROUPS = {
-    key: [r["name"] for r in ROWS if r["palette"] == key] for key in ("Daytime", "Golden Hour", "After Dark")
-}
 
-# Golden Hour follows the sunset sequence in the CSV.
-GROUPS["Daytime"] = [
-    "Hollywood Sign",
-    "June Gloom",
-    "LA River",
-    "Union Station",
-    "The 405",
-    "The Valley",
-    "Randy’s Donuts",
-    "Taco Truck",
-    "Leimert Park",
-    "Boyle Heights",
-    "Long Beach Queen Mary",
-    "Paco’s Tacos",
-    "Chinatown Central Plaza",
-    "Piñata District",
-    "Crenshaw Boulevard",
-    "Palm Trees",
-    "Baldwin Hills",
-    "Griffith Park",
-    "Sawtelle",
-    "Echo Park Lake",
-    "San Pedro",
-    "Koreatown",
-    "Dodger Stadium",
-    "Watts Towers",
-    "Venice Beach",
-]
-GROUPS["After Dark"] = [
-    "Griffith Observatory",
-    "Headlights on the 101",
-    "In-N-Out Neon",
-    "Sodium Streetlights",
-    "Trompo al Pastor",
-    "Bacon-Wrapped Hot Dogs",
-    "Last Light Over San Pedro",
-    "Little Tokyo Lanterns",
-    "Brake Lights on the 405",
-    "Metro K Line",
-    "Coyote Eyes",
-    "Elysian Park",
-    "Palm Silhouettes",
-    "The Wiltern",
-    "Koreatown Neon",
-    "Lakers Purple",
-    "Dodger Blue",
-    "LAX Pylons",
-    "Backyard Swimming Pool",
-    "Port of LA",
-    "Helicopter Spotlight",
-    "City Hall",
-    "Marine Layer",
-    "Downtown Skyline",
-    "Sixth Street Bridge",
-]
-for palette, chips in GROUPS.items():
-    assert len(chips) == 25 and set(chips) == {r["name"] for r in ROWS if r["palette"] == palette}
-
-assert len(COLORS) == len(set(COLORS.values())) == 75
+ROWS = read_colors()
+GROUPS = display_groups(ROWS)
+COLORS = {row["name"]: row["hex"] for row in ROWS}
+VARIABLES = {row["name"]: row["variable"] for row in ROWS}
 
 
-def variable(name):
-    ascii_name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
-    return "--" + re.sub("[^a-z0-9]+", "-", ascii_name.lower()).strip("-")
+def render_variables(template):
+    """Resolve {{color name}} references in the site and package guide."""
+    return re.sub(r"\{\{([^{}]+)\}\}", lambda match: VARIABLES[match[1]], template)
 
 
 def stylesheet(*, prefixed=False):
     lines = [":root {"]
+    used = set()
     for group, names in GROUPS.items():
         if len(lines) > 1:
             lines.append("")
         lines.append(f"  /* {group} */")
         for name in names:
-            key = variable(name)
+            key = VARIABLES[name]
             if prefixed and not key.startswith("--la-"):
                 key = "--la-" + key[2:]
+            if key in used:
+                raise ValueError(f"Duplicate CSS property {key}")
+            used.add(key)
             lines.append(f"  {key}: {COLORS[name]};")
     return "\n".join(lines) + "\n}\n"
 
@@ -134,18 +80,17 @@ def web_files():
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "los-angeles.css").write_text(stylesheet())
     entries = [
-        {"name": name, "variable": variable(name), "hex": COLORS[name], "group": group}
-        for group, names in GROUPS.items()
-        for name in names
+        {"name": r["name"], "variable": r["variable"], "hex": r["hex"], "group": r["palette"]}
+        for r in ROWS
     ]
-    assert len({item["variable"] for item in entries}) == 75
     (package / "colors.json").write_text(json.dumps(entries, indent=2, ensure_ascii=False) + "\n")
-    for file in ("package.json", "README.md"):
-        shutil.copyfile(ROOT / "studio" / "package" / file, package / file)
+    source = ROOT / "studio" / "package"
+    shutil.copyfile(source / "package.json", package / "package.json")
+    (package / "README.md").write_text(render_variables((source / "README.md").read_text()))
 
     cards = [{"title": title, "names": names} for title, _, _, names in CARDS]
     data = json.dumps({"colors": entries, "cards": cards}, ensure_ascii=False).replace("<", "\\u003c")
-    template = (ROOT / "studio" / "site.html").read_text()
+    template = render_variables((ROOT / "studio" / "site.html").read_text())
     html = template.replace("__PALETTE_DATA__", data).replace("__PALETTE_CSS__", stylesheet())
     (site / "index.html").write_text(html)
     shutil.copyfile(PDF / "03-css-variables.pdf", site / "los-angeles.pdf")
@@ -224,12 +169,12 @@ def striated_sun(c, x, y, radius, colors):
 
 # Each column fades from the pale shades down to the most saturated ones.
 FIELD = [
-    ["Union Station", "The Valley", "Pink Conchas", "June Gloom", "Salt Air"],
-    ["Elote Cart", "Fruit Cart Mango", "Guava Paleta", "San Pedro", "Lifeguard Towers"],
-    ["Golden Hour", "California Poppies", "Piñata District", "Downtown Skyline", "Cabrillo Beach"],
-    ["Leimert Park", "Thai Tea", "Bougainvillea", "Koreatown", "Watts Towers"],
-    ["Taco Truck", "Angels Flight", "Crenshaw Boulevard", "Dodger Stadium", "Echo Park Lake"],
-    ["Randy’s Donuts", "Paco’s Tacos", "Lakers Purple", "Mount Baldy", "Palos Verdes"],
+    ["Union Station", "Trompo al Pastor", "Pink Conchas", "June Gloom", "Salt Air"],
+    ["Dockweiler Beach", "Sodium Streetlights", "Guava Paleta", "San Pedro", "Lifeguard Towers"],
+    ["Golden Hour", "California Poppies", "Piñata District", "Santa Monica Pier", "South Seas"],
+    ["Leimert Park", "Angels Flight", "Valley Crape Myrtle", "Jacaranda", "Watts Towers"],
+    ["Taco Truck", "Paco’s Tacos", "Crenshaw Boulevard", "Dodger Stadium", "Echo Park Lake"],
+    ["Tehrangeles Saffron", "Koreatown", "Lakers Purple", "Mount Baldy", "Palos Verdes"],
 ]
 
 
@@ -260,8 +205,8 @@ def field(c):
                 "Fruit Cart Mango",
                 "Angels Flight",
                 "Paco’s Tacos",
-                "Bougainvillea",
-                "Koreatown",
+                "Valley Crape Myrtle",
+                "Jacaranda",
                 "Mount Baldy",
             )
         ],
@@ -272,7 +217,7 @@ STRIPS = {
     "Daytime": [
         "June Gloom",
         "Union Station",
-        "Palm Trees",
+        "Mexican Fan Palm",
         "Baldwin Hills",
         "Sawtelle",
         "Echo Park Lake",
@@ -284,17 +229,17 @@ STRIPS = {
         "California Poppies",
         "Angels Flight",
         "Guava Paleta",
-        "Bougainvillea",
+        "Valley Crape Myrtle",
         "Sunset Boulevard",
     ],
     "After Dark": [
-        "Helicopter Spotlight",
+        "City Hall",
         "LAX Pylons",
         "Dodger Blue",
         "Lakers Purple",
         "Sixth Street Bridge",
         "Port of LA",
-        "Palm Silhouettes",
+        "LAPD Helicopter",
     ],
 }
 
@@ -346,7 +291,7 @@ def atlas(c, *, light=False, variables=False):
         accent = ACCENT
     else:
         bg, fg, muted, rule = "#11151B", "#FBF8EF", "#C0C6CB", "#6E757B"
-        accent = COLORS["Last Light Over San Pedro"]
+        accent = COLORS["Guava Paleta"]
     rect(c, 0, 0, W, H, bg)
     edge, gap = 74, 18
     w = (W - edge * 2 - 4 * gap) / 5
@@ -369,7 +314,7 @@ def atlas(c, *, light=False, variables=False):
         for n, name in enumerate(names):
             x, y = edge + n % 5 * (w + gap), y0 + 22 + n // 5 * 111
             rect(c, x, y, w, 67, COLORS[name])
-            text = variable(name) if variables else name
+            text = VARIABLES[name] if variables else name
             font = "MonoMedium" if variables else "Grotesk"
             fs = min(14.6 if variables else 16.5, (w - 71 + 0.23 * (len(text) - 1)) / width(text, font, 1))
             label(c, text, x, y + 89, font, fs, fg, -0.23, limit=w - 71)
@@ -423,20 +368,20 @@ CARDS = [
     (
         "Sunday in San Pedro",
         "sailboat",
-        "Cabrillo Beach",
-        ["Marine Layer", "Port of LA", "Cabrillo Beach", "Guava Paleta", "Last Light Over San Pedro"],
+        "Port of LA",
+        ["Marine Layer", "Port of LA", "San Pedro", "Guava Paleta", "Golden Hour"],
     ),
     (
         "A pink box of conchas",
         "concha",
-        "Bougainvillea",
+        "Valley Crape Myrtle",
         ["June Gloom", "Union Station", "Olvera Street", "Pink Conchas", "Little Ethiopia Coffee"],
     ),
     (
         "Swan boats for two",
         "swan",
         "Echo Park Lake",
-        ["Echo Park Lake", "Palm Trees", "Jacaranda Season", "Downtown Skyline", "Elote Cart"],
+        ["Echo Park Lake", "Mexican Fan Palm", "Jacaranda", "Downtown Skyline", "Sodium Streetlights"],
     ),
     (
         "Just one more wave",
@@ -454,13 +399,13 @@ CARDS = [
         "The view from Griffith",
         "dome",
         "Griffith Park",
-        ["Griffith Park", "Griffith Observatory", "Palm Silhouettes", "Headlights on the 101", "Coyote Eyes"],
+        ["Griffith Park", "Griffith Observatory", "LAPD Helicopter", "Headlights on the 101", "Coyote Eyes"],
     ),
     (
         "After the encore",
         "wiltern",
         "Koreatown",
-        ["Koreatown", "The Wiltern", "Koreatown Neon", "Taco Truck", "Trompo al Pastor"],
+        ["Koreatown", "Lakers Purple", "Metro K Line", "Taco Truck", "Trompo al Pastor"],
     ),
     (
         "“I’m five minutes away”",
@@ -652,8 +597,6 @@ def postcard(c, index):
         lines = split_name(name, "Grotesk", fs, w, track)
         if name == "Bacon-Wrapped Hot Dogs":
             lines = ["Bacon-Wrapped", "Hot Dogs"]
-        if name == "Last Light Over San Pedro":
-            lines = ["Last Light Over", "San Pedro"]
         if name == "Pacific Coast Highway":
             lines = ["Pacific Coast", "Highway"]
         fs = min(fs, min((w - track * (len(t) - 1)) / width(t, "Grotesk", 1) for t in lines))

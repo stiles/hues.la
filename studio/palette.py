@@ -1,0 +1,50 @@
+"""Read the palette in display order without deriving tokens from display names."""
+
+import csv
+import re
+from pathlib import Path
+
+CSV_PATH = Path(__file__).with_name("colors.csv")
+
+
+def read_colors(path=CSV_PATH):
+    with path.open(encoding="utf-8-sig", newline="") as file:
+        reader = csv.DictReader(file)
+        fields = ("palette", "name", "variable", "hex")
+        if not reader.fieldnames or not set(fields) <= set(reader.fieldnames):
+            raise ValueError(f"{path}: expected columns {', '.join(fields)}")
+        rows = list(reader)
+
+    seen = {field: set() for field in ("name", "variable", "hex")}
+    for line, row in enumerate(rows, 2):
+        for field in fields:
+            value = row[field]
+            if not value or value.strip() != value:
+                raise ValueError(f"{path}:{line}: missing or untrimmed {field}")
+        if not re.fullmatch(r"--[a-z][a-z0-9]*(?:-[a-z0-9]+)*", row["variable"]):
+            raise ValueError(f"{path}:{line}: invalid CSS variable {row['variable']!r}")
+        if not re.fullmatch(r"#[0-9a-fA-F]{6}", row["hex"]):
+            raise ValueError(f"{path}:{line}: invalid hex {row['hex']!r}")
+        for field, values in seen.items():
+            key = row[field].casefold()
+            if key in values:
+                raise ValueError(f"{path}:{line}: duplicate {field} {row[field]!r}")
+            values.add(key)
+    return rows
+
+
+def display_groups(rows):
+    """One contiguous block per collection, in the order it occurs in the CSV."""
+    groups = {}
+    previous = None
+    for row in rows:
+        group = row["palette"]
+        if group != previous:
+            if group in groups:
+                raise ValueError(f"Keep all {group} rows together in colors.csv")
+            groups[group] = []
+            previous = group
+        groups[group].append(row["name"])
+    if set(groups) != {"Daytime", "Golden Hour", "After Dark"} or any(len(g) != 25 for g in groups.values()):
+        raise ValueError("Expected 25 colors each in Daytime, Golden Hour and After Dark")
+    return groups

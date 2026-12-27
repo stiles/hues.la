@@ -5,119 +5,114 @@ Reads GOOGLE_GEOCODER from the environment, or from ~/.zshrc if unset.
 """
 
 import argparse
-import csv
 import json
 import os
-import re
 import subprocess
 import sys
 import tempfile
 import time
-import unicodedata
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
+if __package__:
+    from .palette import CSV_PATH, read_colors
+else:
+    from palette import CSV_PATH, read_colors
+
 ROOT = Path(__file__).resolve().parents[1]
-INPUT = ROOT / "studio/colors.csv"
 OUTPUT = ROOT / "output/locations.json"
 ENDPOINT = "https://maps.googleapis.com/maps/api/geocode/json"
 
 # Southern California, including Catalina Island and Mount Baldy.
 SOUTH, WEST, NORTH, EAST = 33.15, -119.10, 34.90, -117.40
 
-# None marks colors without a specific location.
+# None marks colors without a specific location. Area names use a representative point.
 QUERIES = {
-    # Daytime
-    "Paco’s Tacos": "Paco's Tacos, Los Angeles, CA, USA",
-    "Echo Park Lake": "Echo Park Lake, Los Angeles, CA, USA",
-    "Hollywood Sign": "Hollywood Sign, Los Angeles, CA, USA",
-    "Palm Trees": None,
-    "Taco Truck": None,
-    "Piñata District": "Piñata District, Los Angeles, CA, USA",
-    "Union Station": "Los Angeles Union Station, 800 N Alameda St, Los Angeles, CA, USA",
-    "Randy’s Donuts": "Randy's Donuts, 805 W Manchester Blvd, Inglewood, CA, USA",
-    "Chinatown Central Plaza": "Chinatown Central Plaza, Los Angeles, CA, USA",
-    "June Gloom": None,
-    "Griffith Park": "Griffith Park, Los Angeles, CA, USA",
-    "Boyle Heights": "Boyle Heights, Los Angeles, CA, USA",
-    "Long Beach Queen Mary": "Queen Mary, Long Beach, CA, USA",
-    "Koreatown": "Koreatown, Los Angeles, CA, USA",
-    "Dodger Stadium": "Dodger Stadium, Los Angeles, CA, USA",
-    # Google places "Los Angeles River" in Westchester; the bike path follows the river.
-    "LA River": "Los Angeles River Bike Path, Los Angeles, CA, USA",
-    "The 405": "Interstate 405, Los Angeles, CA, USA",
-    "Crenshaw Boulevard": "Crenshaw Boulevard, Los Angeles, CA, USA",
-    "Watts Towers": "Watts Towers, Los Angeles, CA, USA",
-    "Sawtelle": "Sawtelle, Los Angeles, CA, USA",
-    "Venice Beach": "Venice Beach, Ocean Front Walk, Venice, CA 90291, USA",
-    "Baldwin Hills": "Baldwin Hills, Los Angeles, CA, USA",
-    "San Pedro": "San Pedro, Los Angeles, CA, USA",
-    "Leimert Park": "Leimert Park, Los Angeles, CA, USA",
-    "The Valley": "San Fernando Valley, CA, USA",
-    # Golden Hour
-    "Mount Baldy": "Mount San Antonio, CA, USA",
-    "San Gabriel Mountains": "San Gabriel Mountains, CA, USA",
-    "Jacaranda Season": None,
-    "Ube Ice Cream": None,
-    "Sunset Boulevard": "Sunset Boulevard, Los Angeles, CA, USA",
-    "Bougainvillea": None,
-    "Olvera Street": "Olvera Street, Los Angeles, CA, USA",
-    "Pink Conchas": None,
-    "Pasadena Rose Float": "Pasadena, CA, USA",
-    "Guava Paleta": None,
-    "Little Ethiopia Coffee": "Little Ethiopia, Los Angeles, CA, USA",
     "Angels Flight": "Angels Flight, Los Angeles, CA, USA",
-    "Thai Tea": None,
-    "California Poppies": None,
-    "Fruit Cart Mango": None,
-    "Lakers Gold": "Crypto.com Arena, Los Angeles, CA, USA",
-    "Golden Hour": None,
-    "Elote Cart": None,
-    "Dockweiler Beach": "Dockweiler State Beach, Playa del Rey, CA, USA",
-    "Salt Air": None,
-    "Lifeguard Towers": None,
-    "Cabrillo Beach": "Cabrillo Beach, San Pedro, CA, USA",
-    "Pacific Coast Highway": "Pacific Coast Highway, Santa Monica, CA, USA",
-    "Catalina at Dusk": "Santa Catalina Island, CA, USA",
-    "Palos Verdes": "Palos Verdes Peninsula, CA, USA",
-    # After Dark
-    "Brake Lights on the 405": "Interstate 405, Los Angeles, CA, USA",
-    "The Wiltern": "The Wiltern, Los Angeles, CA, USA",
-    "Headlights on the 101": "US 101, Hollywood, Los Angeles, CA, USA",
-    "Coyote Eyes": None,
-    "Sodium Streetlights": None,
-    "Metro K Line": "Metro K Line, Los Angeles, CA, USA",
-    "Griffith Observatory": "Griffith Observatory, Los Angeles, CA, USA",
-    "Bacon-Wrapped Hot Dogs": None,
-    "Little Tokyo Lanterns": "Little Tokyo, Los Angeles, CA, USA",
-    "Helicopter Spotlight": None,
-    "Palm Silhouettes": None,
-    "Last Light Over San Pedro": "San Pedro, Los Angeles, CA, USA",
-    "In-N-Out Neon": None,
-    "Marine Layer": None,
-    "Dodger Blue": "Dodger Stadium, Los Angeles, CA, USA",
-    "City Hall": "Los Angeles City Hall, 200 N Spring St, Los Angeles, CA, USA",
-    "Sixth Street Bridge": "Sixth Street Viaduct, Los Angeles, CA, USA",
-    "Lakers Purple": "Crypto.com Arena, Los Angeles, CA, USA",
-    "LAX Pylons": "Los Angeles International Airport, Los Angeles, CA, USA",
-    "Koreatown Neon": "Koreatown, Los Angeles, CA, USA",
-    "Port of LA": "Port of Los Angeles, San Pedro, CA, USA",
-    "Elysian Park": "Elysian Park, Los Angeles, CA, USA",
-    "Downtown Skyline": "Downtown Los Angeles, CA, USA",
     "Backyard Swimming Pool": None,
+    "Bacon-Wrapped Hot Dogs": None,
+    "Baldwin Hills": "Baldwin Hills, Los Angeles, CA, USA",
+    "Boyle Heights": "Boyle Heights, Los Angeles, CA, USA",
+    "Brake Lights on the 405": "Interstate 405, Los Angeles, CA, USA",
+    "California Poppies": None,
+    "Catalina at Dusk": "Santa Catalina Island, CA, USA",
+    "Chinatown Central Plaza": "Chinatown Central Plaza, Los Angeles, CA, USA",
+    "City Hall": "Los Angeles City Hall, 200 N Spring St, Los Angeles, CA, USA",
+    "Coyote Eyes": None,
+    "Crenshaw Boulevard": "Crenshaw Boulevard, Los Angeles, CA, USA",
+    "Dockweiler Beach": "Dockweiler State Beach, Playa del Rey, CA, USA",
+    "Dodger Blue": "Dodger Stadium, Los Angeles, CA, USA",
+    "Dodger Stadium": "Dodger Stadium, Los Angeles, CA, USA",
+    "Downtown Skyline": "Downtown Los Angeles, CA, USA",
+    "East LA Mural": "East Los Angeles, CA, USA",
+    "Echo Park Lake": "Echo Park Lake, Los Angeles, CA, USA",
+    "Elysian Park": "Elysian Park, Los Angeles, CA, USA",
+    "Fruit Cart Mango": None,
+    "Golden Hour": None,
+    "Griffith Observatory": "Griffith Observatory, Los Angeles, CA, USA",
+    "Griffith Park": "Griffith Park, Los Angeles, CA, USA",
+    "Guava Paleta": None,
+    "Headlights on the 101": "US 101, Hollywood, Los Angeles, CA, USA",
+    "Hollywood Sign": "Hollywood Sign, Los Angeles, CA, USA",
+    "In-N-Out Neon": None,
+    "Jacaranda": None,
+    "June Gloom": None,
+    "Koreatown": "Koreatown, Los Angeles, CA, USA",
+    # Google places "Los Angeles River" in Westchester. The bike path follows the river.
+    "LA River": "Los Angeles River Bike Path, Los Angeles, CA, USA",
+    "LAPD Helicopter": None,
+    "LAX Pylons": "Los Angeles International Airport, Los Angeles, CA, USA",
+    "Lakers Gold": "Crypto.com Arena, Los Angeles, CA, USA",
+    "Lakers Purple": "Crypto.com Arena, Los Angeles, CA, USA",
+    "Leimert Park": "Leimert Park, Los Angeles, CA, USA",
+    "Lifeguard Towers": None,
+    "Little Ethiopia Coffee": "Little Ethiopia, Los Angeles, CA, USA",
+    "Little Tokyo Lanterns": "Little Tokyo, Los Angeles, CA, USA",
+    "Long Beach Queen Mary": "Queen Mary, Long Beach, CA, USA",
+    "MacArthur Park": "MacArthur Park, Los Angeles, CA, USA",
+    "Marine Layer": None,
+    "Metro K Line": "Metro K Line, Los Angeles, CA, USA",
+    "Mexican Fan Palm": None,
+    "Monterey Park Mooncake": "Monterey Park, CA, USA",
+    "Mount Baldy": "Mount San Antonio, CA, USA",
+    "Olvera Street": "Olvera Street, Los Angeles, CA, USA",
+    "Pacific Coast Highway": "Pacific Coast Highway, Santa Monica, CA, USA",
+    "Paco’s Tacos": "Paco's Tacos, Los Angeles, CA, USA",
+    "Palos Verdes": "Palos Verdes Peninsula, CA, USA",
+    "Pasadena Rose Float": "Pasadena, CA, USA",
+    "Pink Conchas": None,
+    "Piñata District": "Piñata District, Los Angeles, CA, USA",
+    "Port of LA": "Port of Los Angeles, San Pedro, CA, USA",
+    "Randy’s Donuts": "Randy's Donuts, 805 W Manchester Blvd, Inglewood, CA, USA",
+    "Salt Air": None,
+    "San Gabriel Mountains": "San Gabriel Mountains, CA, USA",
+    "San Pedro": "San Pedro, Los Angeles, CA, USA",
+    "Santa Monica Pier": "Santa Monica Pier, Santa Monica, CA, USA",
+    "Sawtelle": "Sawtelle, Los Angeles, CA, USA",
+    "Sepulveda Pass": "Sepulveda Pass, Los Angeles, CA, USA",
+    "Sixth Street Bridge": "Sixth Street Viaduct, Los Angeles, CA, USA",
+    "Sodium Streetlights": None,
+    # South Seas apartments in Reseda.
+    "South Seas": "19223 Saticoy St, Reseda, CA 91335, USA",
+    "Spanish Revival": None,
+    "Sunset Boulevard": "Sunset Boulevard, Los Angeles, CA, USA",
+    "Taco Truck": None,
+    # Persian Square in Westwood.
+    "Tehrangeles Saffron": "Westwood Blvd & Wilkins Ave, Los Angeles, CA, USA",
+    "The 405": "Interstate 405, Los Angeles, CA, USA",
     "Trompo al Pastor": None,
+    "Ube Ice Cream": None,
+    "Union Station": "Los Angeles Union Station, 800 N Alameda St, Los Angeles, CA, USA",
+    "Valley Crape Myrtle": "San Fernando Valley, CA, USA",
+    "Venice Beach": "Venice Beach, Ocean Front Walk, Venice, CA 90291, USA",
+    "Watts Towers": "Watts Towers, Los Angeles, CA, USA",
 }
 
 
 class GeocodeError(Exception):
     pass
-
-
-def variable(name):
-    ascii_name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
-    return "--" + re.sub("[^a-z0-9]+", "-", ascii_name.lower()).strip("-")
 
 
 def normalize(name):
@@ -225,7 +220,7 @@ def save(path, entries):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--input", type=Path, default=INPUT, help="input CSV (default: studio/colors.csv)")
+    parser.add_argument("--input", type=Path, default=CSV_PATH, help="input CSV (default: studio/colors.csv)")
     parser.add_argument("--output", type=Path, default=OUTPUT, help="output JSON (default: output/locations.json)")
     parser.add_argument("--refresh", action="store_true", help="request all locations again instead of reusing saved results")
     args = parser.parse_args()
@@ -233,8 +228,7 @@ def main():
     if args.input.resolve() == args.output.resolve():
         parser.error("input and output must be different files")
 
-    with args.input.open(encoding="utf-8-sig", newline="") as file:
-        rows = list(csv.DictReader(file))
+    rows = read_colors(args.input)
 
     cache = {}
     if args.output.exists() and not args.refresh:
@@ -293,7 +287,7 @@ def main():
         entries.append(
             {
                 "name": name,
-                "variable": variable(name),
+                "variable": row["variable"],
                 "palette": row["palette"],
                 "query": query,
                 **result,

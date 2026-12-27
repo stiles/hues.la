@@ -18,15 +18,15 @@ Use the printed names directly in CSS.
 
 ```css
 body {
-  background: var(--june-gloom);
-  color: var(--echo-park-lake);
+  background: var({{June Gloom}});
+  color: var({{Echo Park Lake}});
 }
 
 a {
-  color: var(--dodger-stadium);
+  color: var({{Dodger Stadium}});
 }
 ```
 
-The stylesheet defines all 75 properties on `:root`. Check for existing names such as `--golden-hour` in your project. The file `los-angeles-css/colors.json` contains the display name, variable, hex and group for each color in poster order.
+The stylesheet defines all 75 properties on `:root`. Check for existing names such as `{{Golden Hour}}` in your project. The file `los-angeles-css/colors.json` contains the display name, variable, hex and group for each color in poster order.
 
 This is a private, local preview. The package name is provisional.
