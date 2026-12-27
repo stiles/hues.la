@@ -115,7 +115,7 @@ class PaletteTest(unittest.TestCase):
         self.rows = palette.read_colors()
         self.write_rows()
         with self.path.open("a", encoding="utf-8") as file:
-            file.write("Daytime,Extra,--extra,#112233,,overflow\n")
+            file.write("Daytime,Extra,--extra,#112233,,,overflow\n")
         with self.assertRaisesRegex(ValueError, "extra column"):
             palette.read_colors(self.path)
 

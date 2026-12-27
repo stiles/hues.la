@@ -1,76 +1,76 @@
-palette,name,variable,hex,full_name
-Daytime,Hollywood Sign,--hollywood-sign,#ECEDF2,
-Daytime,June Gloom,--june-gloom,#E4E6EE,
-Daytime,LA River,--la-river,#D3D6D4,
-Daytime,Union Station,--union-station,#E3D6C8,
-Daytime,The 405,--the-405,#484C4D,
-Daytime,Leimert Park,--leimert-park,#F2B633,
-Daytime,Taco Truck,--taco-truck,#EEA22C,
-Daytime,Randy’s Donuts,--randys-donuts,#D28B57,
-Daytime,Boyle Heights,--boyle-heights,#E1703F,
-Daytime,Spanish Revival,--spanish-revival,#B65D3D,
-Daytime,Queen Mary,--queen-mary,#9E4B32,Long Beach Queen Mary
-Daytime,Paco’s Tacos,--pacos-tacos,#D5402B,
-Daytime,Chinatown Plaza,--chinatown-plaza,#8F1D32,Chinatown Central Plaza
-Daytime,Piñata District,--pinata-district,#E2588E,
-Daytime,Crenshaw Boulevard,--crenshaw-boulevard,#8F4A9B,
-Daytime,Mexican Fan Palm,--mexican-fan-palm,#8C893C,
-Daytime,Baldwin Hills,--baldwin-hills,#607331,
-Daytime,Griffith Park,--griffith-park,#345129,
-Daytime,Sawtelle,--sawtelle,#2F7B55,
-Daytime,Echo Park Lake,--echo-park-lake,#1C5E6A,
-Daytime,MacArthur Park,--macarthur-park,#9BA88E,
-Daytime,San Pedro,--san-pedro,#AFC5D5,
-Daytime,Dodger Stadium,--dodger-stadium,#005A9C,
-Daytime,Watts Towers,--watts-towers,#12708A,
-Daytime,Venice Beach,--venice-beach,#0A4959,
-Golden Hour,Mount Baldy,--mount-baldy,#2D3F78,
-Golden Hour,San Gabriels,--san-gabriels,#43509A,San Gabriel Mountains
-Golden Hour,Jacaranda,--jacaranda,#7868BE,
-Golden Hour,Ube Ice Cream,--ube-ice-cream,#8E5DB5,
-Golden Hour,Sunset Boulevard,--sunset-boulevard,#A44F92,
-Golden Hour,Valley Crape Myrtle,--valley-crape-myrtle,#C43E7E,
-Golden Hour,Olvera Street,--olvera-street,#EC5A97,
-Golden Hour,Pink Conchas,--pink-conchas,#F2839F,
-Golden Hour,Pasadena Rose Float,--pasadena-rose-float,#F2B8C6,
-Golden Hour,Guava Paleta,--guava-paleta,#F4706F,
-Golden Hour,Little Ethiopia Coffee,--little-ethiopia,#6B422B,
-Golden Hour,East LA Mural,--east-la-mural,#963F30,
-Golden Hour,Angels Flight,--angels-flight,#F0652E,
-Golden Hour,California Poppies,--california-poppies,#F89A1C,
-Golden Hour,Fruit Cart Mango,--fruit-cart-mango,#F9AE38,
-Golden Hour,Tehrangeles Saffron,--tehrangeles-saffron,#D9A32B,
-Golden Hour,Lakers Gold,--lakers-gold,#FDB927,
-Golden Hour,Golden Hour,--golden-hour,#F8C84A,
-Golden Hour,Dockweiler Beach,--dockweiler-beach,#EBD9B0,
-Golden Hour,Salt Air,--salt-air,#B9C7CA,
-Golden Hour,Santa Monica Pier,--santa-monica-pier,#70AFD0,
-Golden Hour,Lifeguard Towers,--lifeguard-towers,#74AAB5,
-Golden Hour,PCH,--pch,#136079,Pacific Coast Highway
-Golden Hour,Catalina at Dusk,--catalina-at-dusk,#0B4A61,
-Golden Hour,Palos Verdes,--palos-verdes,#072B3B,
-After Dark,Griffith Observatory,--griffith-observatory,#E9DFC8,
-After Dark,101 Headlights,--101-headlights,#FFF1BF,Headlights on the 101
-After Dark,In-N-Out Neon,--in-n-out-neon,#FFD21F,
-After Dark,Sodium Lights,--sodium-lights,#FF9A3C,Sodium Streetlights
-After Dark,Trompo al Pastor,--trompo-al-pastor,#E3875A,
-After Dark,Bacon Dogs,--bacon-dogs,#C9703D,Bacon-Wrapped Hot Dogs
-After Dark,Little Tokyo Lanterns,--little-tokyo,#F0503A,
-After Dark,405 Brake Lights,--405-brake-lights,#E5322D,Brake Lights on the 405
-After Dark,Koreatown,--koreatown,#B43B43,
-After Dark,Metro K Line,--metro-k-line,#E56DB1,
-After Dark,Mooncake,--mooncake,#9C6835,Monterey Park Mooncake
-After Dark,Coyote Eyes,--coyote-eyes,#B9D15A,
-After Dark,Elysian Park,--elysian-park,#5C7A3A,
-After Dark,Sepulveda Pass,--sepulveda-pass,#626C50,
-After Dark,South Seas,--south-seas,#5E776D,
-After Dark,Lakers Purple,--lakers-purple,#7447C4,
-After Dark,Dodger Blue,--dodger-blue,#2B7FD9,
-After Dark,LAX Pylons,--lax-pylons,#22B8E6,
-After Dark,Backyard Pool,--backyard-pool,#36C5C5,Backyard Swimming Pool
-After Dark,Port of LA,--port-of-la,#12506B,
-After Dark,City Hall,--city-hall,#D5DAE0,
-After Dark,Marine Layer,--marine-layer,#9AA3B5,
-After Dark,Downtown Skyline,--downtown-skyline,#7E9CC4,
-After Dark,Sixth Street Bridge,--sixth-street-bridge,#3E4A63,
-After Dark,LAPD Helicopter,--lapd-helicopter,#151B22,
+palette,name,variable,hex,full_name,description
+Daytime,Hollywood Sign,--hollywood-sign,#ECEDF2,,The original white letters on Mount Lee went up in 1923 to advertise a subdivision called Hollywoodland.
+Daytime,June Gloom,--june-gloom,#E4E6EE,,"During June Gloom, low clouds can keep the beach gray long after the sun comes out inland."
+Daytime,LA River,--la-river,#D3D6D4,,Concrete lines most of the Los Angeles River’s 51-mile course from Canoga Park to Long Beach.
+Daytime,Union Station,--union-station,#E3D6C8,,Union Station’s cream-colored clock tower has overlooked Alameda Street since 1939.
+Daytime,The 405,--the-405,#484C4D,,Northbound drivers on the 405 pass LAX on the way from the South Bay to the Westside.
+Daytime,Leimert Park,--leimert-park,#F2B633,,The Sunday drum circle draws musicians and dancers to Leimert Park Plaza in South Los Angeles.
+Daytime,Taco Truck,--taco-truck,#EEA22C,,A taco truck and a few folding stools can turn a stretch of curb into a lunch counter.
+Daytime,Randy’s Donuts,--randys-donuts,#D28B57,,"Just off the 405 in Inglewood, a giant donut sits on the roof of Randy’s Donuts."
+Daytime,Boyle Heights,--boyle-heights,#E1703F,,"At Mariachi Plaza in Boyle Heights, families hire musicians to play at weddings and quinceañeras."
+Daytime,Spanish Revival,--spanish-revival,#B65D3D,,Red clay roof tiles stand out against the pale stucco walls of Spanish Colonial Revival homes.
+Daytime,Queen Mary,--queen-mary,#9E4B32,Long Beach Queen Mary,The Queen Mary’s three red funnels with black tops rise above the Long Beach waterfront.
+Daytime,Paco’s Tacos,--pacos-tacos,#D5402B,,"At Paco’s Tacos on the Westside, cooks make tortillas by hand."
+Daytime,Chinatown Plaza,--chinatown-plaza,#8F1D32,Chinatown Central Plaza,Chinese American merchants opened Central Plaza in 1938 after much of Old Chinatown was cleared for Union Station.
+Daytime,Piñata District,--pinata-district,#E2588E,,Star-shaped piñatas with paper streamers hang outside party supply shops along East Olympic Boulevard.
+Daytime,Crenshaw Boulevard,--crenshaw-boulevard,#8F4A9B,,"For decades, lowriders have cruised Crenshaw Boulevard in South Los Angeles, showing off custom paint jobs."
+Daytime,Mexican Fan Palm,--mexican-fan-palm,#8C893C,,"A tuft of green fronds tops the tall, slender trunk of each Mexican fan palm."
+Daytime,Baldwin Hills,--baldwin-hills,#607331,,"After the winter rains, the slopes below the Baldwin Hills Scenic Overlook turn green."
+Daytime,Griffith Park,--griffith-park,#345129,,Trails wind through oak groves and chaparral in Griffith Park at the eastern end of the Santa Monica Mountains.
+Daytime,Sawtelle,--sawtelle,#2F7B55,,Japanese American families ran plant nurseries on Sawtelle Boulevard long before the ramen shops arrived.
+Daytime,Echo Park Lake,--echo-park-lake,#1C5E6A,,White swan boats glide across Echo Park Lake with the downtown skyline behind them.
+Daytime,MacArthur Park,--macarthur-park,#9BA88E,,"Wilshire Boulevard divides MacArthur Park, with the lake to the south and the bandshell to the north."
+Daytime,San Pedro,--san-pedro,#AFC5D5,,A breakwater stretches from Cabrillo Beach in San Pedro to Angels Gate Lighthouse at the harbor entrance.
+Daytime,Dodger Stadium,--dodger-stadium,#005A9C,,"At Dodger Stadium, the seats range from yellow at field level to blue on the top deck."
+Daytime,Watts Towers,--watts-towers,#12708A,,"Simon Rodia pressed bits of colored glass, broken tile and seashells into the mortar of the Watts Towers."
+Daytime,Venice Beach,--venice-beach,#0A4959,,"At Venice Beach, skateboarders ride the concrete bowls between the boardwalk and the Pacific."
+Golden Hour,Mount Baldy,--mount-baldy,#2D3F78,,"Mount Baldy, also known as Mount San Antonio, is the highest peak in Los Angeles County."
+Golden Hour,San Gabriels,--san-gabriels,#43509A,San Gabriel Mountains,"On clear evenings, the ridges of the San Gabriel Mountains turn deep blue above Pasadena."
+Golden Hour,Jacaranda,--jacaranda,#7868BE,,"In late spring, jacarandas drop purple blossoms on sidewalks and parked cars across Los Angeles."
+Golden Hour,Ube Ice Cream,--ube-ice-cream,#8E5DB5,,"Ube, a purple yam used in many Filipino desserts, gives the ice cream its violet color."
+Golden Hour,Sunset Boulevard,--sunset-boulevard,#A44F92,,Sunset Boulevard winds west through Hollywood and Beverly Hills to meet Pacific Coast Highway in Pacific Palisades.
+Golden Hour,Valley Crape Myrtle,--valley-crape-myrtle,#C43E7E,,"In the heat of a San Fernando Valley summer, crape myrtles bloom in clusters of crinkled pink flowers."
+Golden Hour,Olvera Street,--olvera-street,#EC5A97,,"Cut-paper banners hang above the stalls on Olvera Street, a Mexican marketplace since 1930."
+Golden Hour,Pink Conchas,--pink-conchas,#F2839F,,Bakers score the pink sugar topping on a concha to resemble the ridges of a seashell.
+Golden Hour,Pasadena Rose Float,--pasadena-rose-float,#F2B8C6,,Each rose on a Rose Parade float in Pasadena sits in its own tiny vial of water.
+Golden Hour,Guava Paleta,--guava-paleta,#F4706F,,"From pushcarts on Los Angeles streets, paleteros sell frozen fruit bars in flavors like pink guava."
+Golden Hour,Little Ethiopia Coffee,--little-ethiopia,#6B422B,,"In Little Ethiopia on Fairfax Avenue, servers pour coffee from a round clay pot called a jebena."
+Golden Hour,East LA Mural,--east-la-mural,#963F30,,A mural on the side of Maravilla Meat Market in East Los Angeles shows Mexican artists gathered around a table.
+Golden Hour,Angels Flight,--angels-flight,#F0652E,,"The two orange cars of Angels Flight, Sinai and Olivet, pass each other halfway up Bunker Hill."
+Golden Hour,California Poppies,--california-poppies,#F89A1C,,"In wet years, California poppies turn whole hillsides orange in the Antelope Valley."
+Golden Hour,Fruit Cart Mango,--fruit-cart-mango,#F9AE38,,Street vendors squeeze lime over cups of sliced mango and dust the fruit with chile and salt.
+Golden Hour,Tehrangeles Saffron,--tehrangeles-saffron,#D9A32B,,Persian restaurants along Westwood Boulevard in Tehrangeles serve kebabs with golden saffron rice.
+Golden Hour,Lakers Gold,--lakers-gold,#FDB927,,The Lakers adopted purple and gold in 1967 when they moved to the Forum in Inglewood.
+Golden Hour,Golden Hour,--golden-hour,#F8C84A,,"Just after sunrise and just before sunset, the low sun turns white stucco gold."
+Golden Hour,Dockweiler Beach,--dockweiler-beach,#EBD9B0,,Jets taking off from LAX pass low over Dockweiler State Beach as they head out to sea.
+Golden Hour,Salt Air,--salt-air,#B9C7CA,,A breeze off the Pacific can leave a thin film of salt on windows near the beach.
+Golden Hour,Santa Monica Pier,--santa-monica-pier,#70AFD0,,The solar-powered Ferris wheel on Santa Monica Pier lifts riders high above the Pacific.
+Golden Hour,Lifeguard Towers,--lifeguard-towers,#74AAB5,,Wooden ramps lead up from the sand to pale blue lifeguard towers along Los Angeles County beaches.
+Golden Hour,PCH,--pch,#136079,Pacific Coast Highway,Pacific Coast Highway runs below the bluffs in Santa Monica and follows the shoreline into Malibu.
+Golden Hour,Catalina at Dusk,--catalina-at-dusk,#0B4A61,,"At dusk, Catalina Island can look like a dark blue ridge rising out of the Pacific."
+Golden Hour,Palos Verdes,--palos-verdes,#072B3B,,Low tide reveals pools of seawater among the rocks below the cliffs of Palos Verdes.
+After Dark,Griffith Observatory,--griffith-observatory,#E9DFC8,,"On clear nights, visitors line up to look through the telescope in Griffith Observatory’s east dome."
+After Dark,101 Headlights,--101-headlights,#FFF1BF,Headlights on the 101,Headlights trace the curves of the 101 through the Cahuenga Pass between Hollywood and the San Fernando Valley.
+After Dark,In-N-Out Neon,--in-n-out-neon,#FFD21F,,"In 1954, In-N-Out replaced its original “No Delay” sign with a bright yellow arrow."
+After Dark,Sodium Lights,--sodium-lights,#FF9A3C,Sodium Streetlights,Sodium streetlights cast an amber glow over Los Angeles before the city began switching to LEDs.
+After Dark,Trompo al Pastor,--trompo-al-pastor,#E3875A,,"For tacos al pastor, taqueros shave thin slices of marinated pork from a rotating spit called a trompo."
+After Dark,Bacon Dogs,--bacon-dogs,#C9703D,Bacon-Wrapped Hot Dogs,"After concerts, the smell of bacon-wrapped hot dogs and grilled onions drifts up from sidewalk carts."
+After Dark,Little Tokyo Lanterns,--little-tokyo,#F0503A,,Strings of red and white lanterns hang over the walkways of Japanese Village Plaza in Little Tokyo.
+After Dark,405 Brake Lights,--405-brake-lights,#E5322D,Brake Lights on the 405,"When traffic slows on the 405, brake lights turn whole lanes red."
+After Dark,Koreatown,--koreatown,#B43B43,,"In Koreatown, cooks simmer rice cakes in a deep red gochujang sauce to make tteokbokki."
+After Dark,Metro K Line,--metro-k-line,#E56DB1,,"Metro’s K Line, marked in pink on rail maps, connects Leimert Park and Inglewood with the LAX/Metro Transit Center."
+After Dark,Mooncake,--mooncake,#9C6835,Monterey Park Mooncake,"For the Mid-Autumn Festival, Monterey Park bakeries sell mooncakes with patterns pressed into their golden-brown crusts."
+After Dark,Coyote Eyes,--coyote-eyes,#B9D15A,,A coyote’s eyes can flash green in a passing car’s headlights.
+After Dark,Elysian Park,--elysian-park,#5C7A3A,,"On game nights, Dodger Stadium lights up below the hills of Elysian Park."
+After Dark,Sepulveda Pass,--sepulveda-pass,#626C50,,The 405 climbs between chaparral-covered hills in the Sepulveda Pass on its way into the San Fernando Valley.
+After Dark,South Seas,--south-seas,#5E776D,,"In “The Karate Kid” (1984), Daniel LaRusso and his mother move into the South Seas apartments in Reseda."
+After Dark,Lakers Purple,--lakers-purple,#7447C4,,The Lakers once called the purple of their road uniforms “Forum blue.”
+After Dark,Dodger Blue,--dodger-blue,#2B7FD9,,The white letters L and A interlock on the Dodgers’ classic blue cap.
+After Dark,LAX Pylons,--lax-pylons,#22B8E6,,"From 2000 to 2026, a ring of 15 glass pylons lit the entrance to LAX in changing colors."
+After Dark,Backyard Pool,--backyard-pool,#36C5C5,Backyard Swimming Pool,A single underwater light can turn a whole backyard pool turquoise after dark.
+After Dark,Port of LA,--port-of-la,#12506B,,"Under floodlights at the Port of Los Angeles, cranes lift containers from ships docked on Terminal Island."
+After Dark,City Hall,--city-hall,#D5DAE0,,"When Los Angeles City Hall opened in 1928, its stepped white tower rose above every other building downtown."
+After Dark,Marine Layer,--marine-layer,#9AA3B5,,The marine layer often brings cool Pacific air and low clouds inland overnight.
+After Dark,Downtown Skyline,--downtown-skyline,#7E9CC4,,The illuminated spire of the Wilshire Grand rises above the flat rooftops of downtown Los Angeles.
+After Dark,Sixth Street Bridge,--sixth-street-bridge,#3E4A63,,Ten pairs of arches line the Sixth Street Bridge between the Arts District and Boyle Heights.
+After Dark,LAPD Helicopter,--lapd-helicopter,#151B22,,A searchlight sweeps the streets below a black-and-white LAPD helicopter on night patrol.

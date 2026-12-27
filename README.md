@@ -10,7 +10,7 @@ All source files live in `studio/`. Everything generated goes to `output/` (giti
 
 | Path | Role |
 | --- | --- |
-| `studio/colors.csv` | Source of truth for all 75 colors: collection, display name, CSS variable, hex code and optional `full_name` for search and tooltips. |
+| `studio/colors.csv` | Source of truth for all 75 colors: collection, display name, CSS variable, hex code and optional `full_name` for search and tooltips, and draft `description` text. |
 | `studio/palette.py` | Reads and validates `colors.csv` in display order (three contiguous blocks of 25 colors). |
 | `studio/site.html` | Single-file template for the website (all colors, eight five-color postcards, search, copy controls and usage dialog). |
 | `studio/sunset.py` | Draws the 64 × 35 pixel sunset SVG from nine colors in the palette. |
