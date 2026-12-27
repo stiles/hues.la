@@ -1,0 +1,17 @@
+# Generated site, prints, previews, package and geocoding cache
+/output/
+
+# Original family artwork and design studies
+/posters/
+/la-palette-all-posters.pdf
+/overview.png
+
+# Local settings and caches
+.DS_Store
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+node_modules/

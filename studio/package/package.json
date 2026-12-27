@@ -1,0 +1,13 @@
+{
+  "name": "los-angeles-css",
+  "version": "0.1.0",
+  "private": true,
+  "description": "75 Los Angeles colors as CSS custom properties and JSON.",
+  "style": "./los-angeles.css",
+  "exports": {
+    ".": "./los-angeles.css",
+    "./los-angeles.css": "./los-angeles.css",
+    "./colors.json": "./colors.json"
+  },
+  "files": ["los-angeles.css", "colors.json"]
+}
