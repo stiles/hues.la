@@ -27,8 +27,10 @@ from reportlab.pdfgen.canvas import Canvas
 
 if __package__:
     from .palette import display_groups, read_colors
+    from .sunset import BANDS, pixel_sunset
 else:
     from palette import display_groups, read_colors
+    from sunset import BANDS, pixel_sunset
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output"
@@ -89,10 +91,14 @@ def web_files():
     (package / "README.md").write_text(render_variables((source / "README.md").read_text()))
 
     cards = [{"title": title, "names": names} for title, _, _, names in CARDS]
-    data = json.dumps({"colors": entries, "cards": cards}, ensure_ascii=False).replace("<", "\\u003c")
+    full_names = {r["name"]: r["full_name"] for r in ROWS if r.get("full_name")}
+    payload = {"colors": entries, "cards": cards, "fullNames": full_names}
+    data = json.dumps(payload, ensure_ascii=False).replace("<", "\\u003c")
     template = render_variables((ROOT / "studio" / "site.html").read_text())
     html = template.replace("__PALETTE_DATA__", data).replace("__PALETTE_CSS__", stylesheet())
-    (site / "index.html").write_text(html)
+    sunset = pixel_sunset([COLORS[name] for name in BANDS])
+    (site / "index.html").write_text(html.replace("__PIXEL_SUNSET__", sunset))
+    (site / "pixel-sunset.svg").write_text(sunset + "\n")
     shutil.copyfile(PDF / "03-css-variables.pdf", site / "los-angeles.pdf")
 
 
@@ -170,7 +176,7 @@ def striated_sun(c, x, y, radius, colors):
 # Each column fades from the pale shades down to the most saturated ones.
 FIELD = [
     ["Union Station", "Trompo al Pastor", "Pink Conchas", "June Gloom", "Salt Air"],
-    ["Dockweiler Beach", "Sodium Streetlights", "Guava Paleta", "San Pedro", "Lifeguard Towers"],
+    ["Dockweiler Beach", "Sodium Lights", "Guava Paleta", "San Pedro", "Lifeguard Towers"],
     ["Golden Hour", "California Poppies", "Piñata District", "Santa Monica Pier", "South Seas"],
     ["Leimert Park", "Angels Flight", "Valley Crape Myrtle", "Jacaranda", "Watts Towers"],
     ["Taco Truck", "Paco’s Tacos", "Crenshaw Boulevard", "Dodger Stadium", "Echo Park Lake"],
@@ -363,7 +369,7 @@ def export(stem, title, pages, size=(W, H)):
 
 
 # Postcards use a 600 x 400 drawing scaled to either the wall sheet or 6 x 4 inches.
-BRAKES = "Brake Lights on the 405"
+BRAKES = "405 Brake Lights"
 CARDS = [
     (
         "Sunday in San Pedro",
@@ -381,25 +387,25 @@ CARDS = [
         "Swan boats for two",
         "swan",
         "Echo Park Lake",
-        ["Echo Park Lake", "Mexican Fan Palm", "Jacaranda", "Downtown Skyline", "Sodium Streetlights"],
+        ["Echo Park Lake", "Mexican Fan Palm", "Jacaranda", "Downtown Skyline", "Sodium Lights"],
     ),
     (
         "Just one more wave",
         "tower",
         "Angels Flight",
-        ["Pacific Coast Highway", "Salt Air", "Lifeguard Towers", "Venice Beach", "Golden Hour"],
+        ["PCH", "Salt Air", "Lifeguard Towers", "Venice Beach", "Golden Hour"],
     ),
     (
         "Nine innings in July",
         "baseball",
         "Dodger Stadium",
-        ["Elysian Park", "Dodger Stadium", "Golden Hour", "Downtown Skyline", "Bacon-Wrapped Hot Dogs"],
+        ["Elysian Park", "Dodger Stadium", "Golden Hour", "Downtown Skyline", "Bacon Dogs"],
     ),
     (
         "The view from Griffith",
         "dome",
         "Griffith Park",
-        ["Griffith Park", "Griffith Observatory", "LAPD Helicopter", "Headlights on the 101", "Coyote Eyes"],
+        ["Griffith Park", "Griffith Observatory", "LAPD Helicopter", "101 Headlights", "Coyote Eyes"],
     ),
     (
         "After the encore",
@@ -410,7 +416,7 @@ CARDS = [
     (
         "“I’m five minutes away”",
         "plane",
-        "Brake Lights on the 405",
+        "405 Brake Lights",
         ["The 405", BRAKES, BRAKES, BRAKES, "LAX Pylons"],
     ),
 ]
@@ -595,10 +601,6 @@ def postcard(c, index):
         rect(c, x, 144, w, 157, COLORS[name])
         fs, track = 14.2, -0.20
         lines = split_name(name, "Grotesk", fs, w, track)
-        if name == "Bacon-Wrapped Hot Dogs":
-            lines = ["Bacon-Wrapped", "Hot Dogs"]
-        if name == "Pacific Coast Highway":
-            lines = ["Pacific Coast", "Highway"]
         fs = min(fs, min((w - track * (len(t) - 1)) / width(t, "Grotesk", 1) for t in lines))
         for j, t in enumerate(lines):
             label(c, t, x, 326 + 17 * j, "Grotesk", fs, INK, track, limit=w)

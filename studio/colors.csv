@@ -1,76 +1,76 @@
-palette,name,variable,hex
-Daytime,Hollywood Sign,--hollywood-sign,#ECEDF2
-Daytime,June Gloom,--june-gloom,#E4E6EE
-Daytime,LA River,--la-river,#D3D6D4
-Daytime,Union Station,--union-station,#E3D6C8
-Daytime,The 405,--the-405,#484C4D
-Daytime,Leimert Park,--leimert-park,#F2B633
-Daytime,Taco Truck,--taco-truck,#EEA22C
-Daytime,Randy’s Donuts,--randys-donuts,#D28B57
-Daytime,Boyle Heights,--boyle-heights,#E1703F
-Daytime,Spanish Revival,--spanish-revival,#B65D3D
-Daytime,Long Beach Queen Mary,--long-beach-queen-mary,#9E4B32
-Daytime,Paco’s Tacos,--pacos-tacos,#D5402B
-Daytime,Chinatown Central Plaza,--chinatown-central-plaza,#8F1D32
-Daytime,Piñata District,--pinata-district,#E2588E
-Daytime,Crenshaw Boulevard,--crenshaw-boulevard,#8F4A9B
-Daytime,Mexican Fan Palm,--mexican-fan-palm,#8C893C
-Daytime,Baldwin Hills,--baldwin-hills,#607331
-Daytime,Griffith Park,--griffith-park,#345129
-Daytime,Sawtelle,--sawtelle,#2F7B55
-Daytime,Echo Park Lake,--echo-park-lake,#1C5E6A
-Daytime,MacArthur Park,--macarthur-park,#9BA88E
-Daytime,San Pedro,--san-pedro,#AFC5D5
-Daytime,Dodger Stadium,--dodger-stadium,#005A9C
-Daytime,Watts Towers,--watts-towers,#12708A
-Daytime,Venice Beach,--venice-beach,#0A4959
-Golden Hour,Mount Baldy,--mount-baldy,#2D3F78
-Golden Hour,San Gabriel Mountains,--san-gabriel-mountains,#43509A
-Golden Hour,Jacaranda,--jacaranda,#7868BE
-Golden Hour,Ube Ice Cream,--ube-ice-cream,#8E5DB5
-Golden Hour,Sunset Boulevard,--sunset-boulevard,#A44F92
-Golden Hour,Valley Crape Myrtle,--valley-crape-myrtle,#C43E7E
-Golden Hour,Olvera Street,--olvera-street,#EC5A97
-Golden Hour,Pink Conchas,--pink-conchas,#F2839F
-Golden Hour,Pasadena Rose Float,--pasadena-rose-float,#F2B8C6
-Golden Hour,Guava Paleta,--guava-paleta,#F4706F
-Golden Hour,Little Ethiopia Coffee,--little-ethiopia-coffee,#6B422B
-Golden Hour,East LA Mural,--east-la-mural,#963F30
-Golden Hour,Angels Flight,--angels-flight,#F0652E
-Golden Hour,California Poppies,--california-poppies,#F89A1C
-Golden Hour,Fruit Cart Mango,--fruit-cart-mango,#F9AE38
-Golden Hour,Tehrangeles Saffron,--tehrangeles-saffron,#D9A32B
-Golden Hour,Lakers Gold,--lakers-gold,#FDB927
-Golden Hour,Golden Hour,--golden-hour,#F8C84A
-Golden Hour,Dockweiler Beach,--dockweiler-beach,#EBD9B0
-Golden Hour,Salt Air,--salt-air,#B9C7CA
-Golden Hour,Santa Monica Pier,--santa-monica-pier,#70AFD0
-Golden Hour,Lifeguard Towers,--lifeguard-towers,#74AAB5
-Golden Hour,Pacific Coast Highway,--pacific-coast-highway,#136079
-Golden Hour,Catalina at Dusk,--catalina-at-dusk,#0B4A61
-Golden Hour,Palos Verdes,--palos-verdes,#072B3B
-After Dark,Griffith Observatory,--griffith-observatory,#E9DFC8
-After Dark,Headlights on the 101,--headlights-on-the-101,#FFF1BF
-After Dark,In-N-Out Neon,--in-n-out-neon,#FFD21F
-After Dark,Sodium Streetlights,--sodium-streetlights,#FF9A3C
-After Dark,Trompo al Pastor,--trompo-al-pastor,#E3875A
-After Dark,Bacon-Wrapped Hot Dogs,--bacon-wrapped-hot-dogs,#C9703D
-After Dark,Little Tokyo Lanterns,--little-tokyo-lanterns,#F0503A
-After Dark,Brake Lights on the 405,--brake-lights-on-the-405,#E5322D
-After Dark,Koreatown,--koreatown,#B43B43
-After Dark,Metro K Line,--metro-k-line,#E56DB1
-After Dark,Monterey Park Mooncake,--monterey-park-mooncake,#654332
-After Dark,Coyote Eyes,--coyote-eyes,#B9D15A
-After Dark,Elysian Park,--elysian-park,#5C7A3A
-After Dark,Sepulveda Pass,--sepulveda-pass,#626C50
-After Dark,South Seas,--south-seas,#5E776D
-After Dark,Lakers Purple,--lakers-purple,#7447C4
-After Dark,Dodger Blue,--dodger-blue,#2B7FD9
-After Dark,LAX Pylons,--lax-pylons,#22B8E6
-After Dark,Backyard Swimming Pool,--backyard-swimming-pool,#36C5C5
-After Dark,Port of LA,--port-of-la,#12506B
-After Dark,City Hall,--city-hall,#D5DAE0
-After Dark,Marine Layer,--marine-layer,#9AA3B5
-After Dark,Downtown Skyline,--downtown-skyline,#7E9CC4
-After Dark,Sixth Street Bridge,--sixth-street-bridge,#3E4A63
-After Dark,LAPD Helicopter,--lapd-helicopter,#151B22
+palette,name,variable,hex,full_name
+Daytime,Hollywood Sign,--hollywood-sign,#ECEDF2,
+Daytime,June Gloom,--june-gloom,#E4E6EE,
+Daytime,LA River,--la-river,#D3D6D4,
+Daytime,Union Station,--union-station,#E3D6C8,
+Daytime,The 405,--the-405,#484C4D,
+Daytime,Leimert Park,--leimert-park,#F2B633,
+Daytime,Taco Truck,--taco-truck,#EEA22C,
+Daytime,Randy’s Donuts,--randys-donuts,#D28B57,
+Daytime,Boyle Heights,--boyle-heights,#E1703F,
+Daytime,Spanish Revival,--spanish-revival,#B65D3D,
+Daytime,Queen Mary,--queen-mary,#9E4B32,Long Beach Queen Mary
+Daytime,Paco’s Tacos,--pacos-tacos,#D5402B,
+Daytime,Chinatown Plaza,--chinatown-plaza,#8F1D32,Chinatown Central Plaza
+Daytime,Piñata District,--pinata-district,#E2588E,
+Daytime,Crenshaw Boulevard,--crenshaw-boulevard,#8F4A9B,
+Daytime,Mexican Fan Palm,--mexican-fan-palm,#8C893C,
+Daytime,Baldwin Hills,--baldwin-hills,#607331,
+Daytime,Griffith Park,--griffith-park,#345129,
+Daytime,Sawtelle,--sawtelle,#2F7B55,
+Daytime,Echo Park Lake,--echo-park-lake,#1C5E6A,
+Daytime,MacArthur Park,--macarthur-park,#9BA88E,
+Daytime,San Pedro,--san-pedro,#AFC5D5,
+Daytime,Dodger Stadium,--dodger-stadium,#005A9C,
+Daytime,Watts Towers,--watts-towers,#12708A,
+Daytime,Venice Beach,--venice-beach,#0A4959,
+Golden Hour,Mount Baldy,--mount-baldy,#2D3F78,
+Golden Hour,San Gabriels,--san-gabriels,#43509A,San Gabriel Mountains
+Golden Hour,Jacaranda,--jacaranda,#7868BE,
+Golden Hour,Ube Ice Cream,--ube-ice-cream,#8E5DB5,
+Golden Hour,Sunset Boulevard,--sunset-boulevard,#A44F92,
+Golden Hour,Valley Crape Myrtle,--valley-crape-myrtle,#C43E7E,
+Golden Hour,Olvera Street,--olvera-street,#EC5A97,
+Golden Hour,Pink Conchas,--pink-conchas,#F2839F,
+Golden Hour,Pasadena Rose Float,--pasadena-rose-float,#F2B8C6,
+Golden Hour,Guava Paleta,--guava-paleta,#F4706F,
+Golden Hour,Little Ethiopia Coffee,--little-ethiopia,#6B422B,
+Golden Hour,East LA Mural,--east-la-mural,#963F30,
+Golden Hour,Angels Flight,--angels-flight,#F0652E,
+Golden Hour,California Poppies,--california-poppies,#F89A1C,
+Golden Hour,Fruit Cart Mango,--fruit-cart-mango,#F9AE38,
+Golden Hour,Tehrangeles Saffron,--tehrangeles-saffron,#D9A32B,
+Golden Hour,Lakers Gold,--lakers-gold,#FDB927,
+Golden Hour,Golden Hour,--golden-hour,#F8C84A,
+Golden Hour,Dockweiler Beach,--dockweiler-beach,#EBD9B0,
+Golden Hour,Salt Air,--salt-air,#B9C7CA,
+Golden Hour,Santa Monica Pier,--santa-monica-pier,#70AFD0,
+Golden Hour,Lifeguard Towers,--lifeguard-towers,#74AAB5,
+Golden Hour,PCH,--pch,#136079,Pacific Coast Highway
+Golden Hour,Catalina at Dusk,--catalina-at-dusk,#0B4A61,
+Golden Hour,Palos Verdes,--palos-verdes,#072B3B,
+After Dark,Griffith Observatory,--griffith-observatory,#E9DFC8,
+After Dark,101 Headlights,--101-headlights,#FFF1BF,Headlights on the 101
+After Dark,In-N-Out Neon,--in-n-out-neon,#FFD21F,
+After Dark,Sodium Lights,--sodium-lights,#FF9A3C,Sodium Streetlights
+After Dark,Trompo al Pastor,--trompo-al-pastor,#E3875A,
+After Dark,Bacon Dogs,--bacon-dogs,#C9703D,Bacon-Wrapped Hot Dogs
+After Dark,Little Tokyo Lanterns,--little-tokyo,#F0503A,
+After Dark,405 Brake Lights,--405-brake-lights,#E5322D,Brake Lights on the 405
+After Dark,Koreatown,--koreatown,#B43B43,
+After Dark,Metro K Line,--metro-k-line,#E56DB1,
+After Dark,Mooncake,--mooncake,#9C6835,Monterey Park Mooncake
+After Dark,Coyote Eyes,--coyote-eyes,#B9D15A,
+After Dark,Elysian Park,--elysian-park,#5C7A3A,
+After Dark,Sepulveda Pass,--sepulveda-pass,#626C50,
+After Dark,South Seas,--south-seas,#5E776D,
+After Dark,Lakers Purple,--lakers-purple,#7447C4,
+After Dark,Dodger Blue,--dodger-blue,#2B7FD9,
+After Dark,LAX Pylons,--lax-pylons,#22B8E6,
+After Dark,Backyard Pool,--backyard-pool,#36C5C5,Backyard Swimming Pool
+After Dark,Port of LA,--port-of-la,#12506B,
+After Dark,City Hall,--city-hall,#D5DAE0,
+After Dark,Marine Layer,--marine-layer,#9AA3B5,
+After Dark,Downtown Skyline,--downtown-skyline,#7E9CC4,
+After Dark,Sixth Street Bridge,--sixth-street-bridge,#3E4A63,
+After Dark,LAPD Helicopter,--lapd-helicopter,#151B22,

@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from studio import geocode, header_study, palette
+from studio import geocode, palette, sunset
 from studio import print as renderer
 
 
@@ -55,6 +55,16 @@ class PaletteTest(unittest.TestCase):
         self.assertEqual([(c["variable"], c["hex"]) for c in entries], expected)
         site = (out / "site/index.html").read_text()
         self.assertIn(css, site)
+        svg = (out / "site/pixel-sunset.svg").read_text().strip()
+        self.assertIn(svg, site)
+        self.assertIn('viewBox="0 0 64 35"', svg)
+        self.assertEqual(svg.count("<path "), len(sunset.BANDS))
+        for name in sunset.BANDS:
+            self.assertIn(renderer.COLORS[name], svg)
+        data = json.loads(re.search(r"const \{colors, cards, fullNames\} = (.*);", site)[1])
+        self.assertEqual(data["colors"], entries)
+        self.assertEqual(data["fullNames"]["Mooncake"], "Monterey Park Mooncake")
+        self.assertEqual(data["fullNames"]["PCH"], "Pacific Coast Highway")
         for text in (site, (out / "package/README.md").read_text()):
             self.assertNotIn("{{", text)
             self.assertIn("var(--test-", text)
@@ -83,10 +93,21 @@ class PaletteTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "together"):
             palette.display_groups(self.rows)
 
+    def test_short_names_keep_their_context(self):
+        rows = {r["name"]: r for r in self.rows}
+        self.assertEqual(rows["Mooncake"]["hex"], "#9C6835")
+        self.assertEqual(rows["LAPD Helicopter"]["hex"], "#151B22")
+        self.assertEqual(rows["405 Brake Lights"]["variable"], "--405-brake-lights")
+        self.assertEqual(rows["101 Headlights"]["variable"], "--101-headlights")
+        for name, place in (("Queen Mary", "Long Beach"), ("Chinatown Plaza", "Central Plaza"),
+                            ("Mooncake", "Monterey Park")):
+            self.assertIn(place, rows[name]["full_name"])
+            self.assertIn(place, geocode.QUERIES[name])
+
     def test_references(self):
         names = set(renderer.COLORS)
         self.assertEqual(names, set(geocode.QUERIES))
-        self.assertFalse(set(header_study.BANDS) - names)
+        self.assertFalse(set(sunset.BANDS) - names)
         self.assertEqual(len(renderer.CARDS), 8)
         for title, _, stamp, lineup in renderer.CARDS:
             self.assertIn(stamp, names)

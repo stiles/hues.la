@@ -1,95 +1,20 @@
-"""Build a standalone pixel sunset, a full site preview and header comparisons.
+"""Compare the main website header with ASCII and type-only alternatives.
 
 Run python3 studio/header_study.py after python3 studio/print.py.
 """
 
 import json
 import re
-import shutil
 from html import escape
-from itertools import groupby
 from pathlib import Path
+
+if __package__:
+    from .sunset import BANDS
+else:
+    from sunset import BANDS
 
 OUT = Path(__file__).resolve().parents[1] / "output"
 REVIEW = OUT / "review"
-BANDS = (
-    "Golden Hour", "Fruit Cart Mango", "Angels Flight", "Guava Paleta",
-    "Valley Crape Myrtle", "Sunset Boulevard", "San Gabriel Mountains",
-    "Mount Baldy", "LAPD Helicopter",
-)
-
-# The fifth line of each crown meets the trunk.
-TALL = """.......#.......
-...##..#...##..
-.....###.##..#.
-..###.####.....
-.#########.###.
-#...#####.###.#
-...##.##.##..#.
-..##..#...#....
-..#...#...#....
-......#........"""
-
-SHORT = """...........
-..##.#..#..
-....####...
-.###.##.##.
-#..#####..#
-..##.#.##..
-..#..#..#..
-.....#....."""
-
-
-def sunset_grid():
-    """Return a 64 by 35 grid of palette indices. None is transparent."""
-    grid = [[None] * 64 for _ in range(35)]
-    for x in range(64):
-        # Horizon heights for the three mountain ranges and the foreground.
-        ridges = (
-            26 - max(0, 6 - abs(x - 16) // 2, 5 - abs(x - 48) // 2, 3 - abs(x - 37) // 2),
-            29 - max(0, 4 - abs(x - 5) // 2, 6 - abs(x - 31) // 2, 3 - abs(x - 51) // 2),
-            32 - max(0, 3 - abs(x - 20) // 3, 3 - abs(x - 55) // 3),
-            34 - max(0, 2 - abs(x - 48) // 5),
-        )
-        for y in range(35):
-            if (x - 31.5) ** 2 + (y - 34.5) ** 2 >= 32**2:
-                continue
-            grid[y][x] = min(5, (y - 3) // 4)
-            for band, height in enumerate(ridges, 5):
-                if y >= height:
-                    grid[y][x] = band
-
-    def palm(x, y, crown, lean):
-        for v in range(y, 35):
-            u = x + round(lean * ((v - y) / (35 - y)) ** 1.5)
-            grid[v][u] = 8
-            if v > y + 7:
-                grid[v][u + 1] = 8
-        for j, line in enumerate(crown.splitlines()):
-            for i, glyph in enumerate(line):
-                if glyph == "#":
-                    grid[y + j - 4][x + i - len(line) // 2] = 8
-
-    palm(47, 8, TALL, -3)
-    palm(34, 17, SHORT, 2)
-    return grid
-
-
-def pixel_sunset(sky):
-    # Combine contiguous pixels and emit one SVG path for each color.
-    paths = [[] for _ in sky]
-    for y, row in enumerate(sunset_grid()):
-        x = 0
-        for band, run in groupby(row):
-            w = len(list(run))
-            if band is not None:
-                paths[band].append(f"M{x} {y}h{w}v1h-{w}z")
-            x += w
-    shapes = "".join(f'<path fill="{color}" d="{"".join(d)}"/>' for color, d in zip(sky, paths))
-    return (
-        '<svg xmlns="http://www.w3.org/2000/svg" class="sun" aria-hidden="true" '
-        'viewBox="0 0 64 35" shape-rendering="crispEdges">' + shapes + "</svg>"
-    )
 
 
 def ascii_art(sky):
@@ -174,16 +99,8 @@ def main():
     colors = {r["name"]: r["hex"] for r in json.loads((OUT / "package/colors.json").read_text())}
     sky = [colors[name] for name in BANDS]
     header = re.search("<header>.*?</header>", html, re.S)[0]
-    original = re.search('<svg class="sun".*?</svg>', header, re.S)[0]
-    pixel = pixel_sunset(sky)
+    pixel = re.search('<svg [^>]*class="sun".*?</svg>', header, re.S)[0]
     REVIEW.mkdir(parents=True, exist_ok=True)
-    (REVIEW / "pixel-sunset.svg").write_text(pixel + "\n")
-    preview = REVIEW / "pixel-site"
-    preview.mkdir(exist_ok=True)
-    (preview / "index.html").write_text(html.replace(original, pixel))
-    for file in ("los-angeles.css", "los-angeles.pdf"):
-        shutil.copyfile(OUT / "site" / file, preview / file)
-
     intro = html[:html.index("<header>")].replace("</head>", STYLES + "</head>")
     intro = re.sub("<title>.*?</title>", "<title>Header studies · los-angeles.css</title>", intro)
     intro += (
@@ -191,13 +108,12 @@ def main():
         '<button aria-pressed="false">Poster</button></div></nav>'
     )
     variants = [
-        ("Pixel sunset", pixel),
+        ("Pixel sunset · Main site", pixel),
         ("ASCII sunset", ascii_art(sky)),
         ("Type only", '<span class="number">75 colors</span>'),
-        ("Current website", original),
     ]
     for i, (label, svg) in enumerate(variants, 1):
-        intro += f"<article><h3><span>0{i}</span>{label}</h3>" + header.replace(original, svg) + "</article>"
+        intro += f"<article><h3><span>0{i}</span>{label}</h3>" + header.replace(pixel, svg) + "</article>"
     (REVIEW / "headers.html").write_text(intro + BUTTONS)
 
 

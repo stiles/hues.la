@@ -21,7 +21,7 @@ def read_colors(path=CSV_PATH):
             value = row[field]
             if not value or value.strip() != value:
                 raise ValueError(f"{path}:{line}: missing or untrimmed {field}")
-        if not re.fullmatch(r"--[a-z][a-z0-9]*(?:-[a-z0-9]+)*", row["variable"]):
+        if not re.fullmatch(r"--[a-z0-9]+(?:-[a-z0-9]+)*", row["variable"]):
             raise ValueError(f"{path}:{line}: invalid CSS variable {row['variable']!r}")
         if not re.fullmatch(r"#[0-9a-fA-F]{6}", row["hex"]):
             raise ValueError(f"{path}:{line}: invalid hex {row['hex']!r}")

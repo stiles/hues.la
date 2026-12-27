@@ -60,9 +60,10 @@ h2 { font-size:clamp(26px,2.5vw,36px); font-weight:600; letter-spacing:-.033em }
 .stories section { background:white; padding:clamp(18px,2vw,30px) }
 .stories h2 { font: bold clamp(25px,2.3vw,36px)/1.15 'Bodoni 72',Georgia,serif; letter-spacing:-.008em; word-spacing:.055em }
 .stories .rule { background:transparent }
-.stories .swatches { column-gap:8px }
-.stories .bar { aspect-ratio:.82 }
-.stories .meta { font:500 14px/1.2 'Helvetica Neue',Helvetica,Arial,sans-serif; letter-spacing:-.015em }
+/* Give long words room without changing the height of a single stripe. */
+.stories .swatches { --gap:8px; --ratio:.82; column-gap:var(--gap); grid-template-columns:repeat(5,minmax(min-content,1fr)); container-type:inline-size }
+.stories .bar { aspect-ratio:auto; height:calc((100cqw - 4 * var(--gap)) / 5 / var(--ratio)) }
+.stories .meta { font:500 14px/1.2 'Helvetica Neue',Helvetica,Arial,sans-serif; letter-spacing:-.015em; text-wrap:balance; overflow-wrap:break-word }
 .stories .hex { display:none }
 #empty { line-height:1.5; font-size:20px }
 #notice { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); max-width:95vw; background:var(--ink); color:white; border-radius:4px; font:14px/1.45 var(--mono); box-shadow:0 8px 25px #0002; overflow-wrap:anywhere }
@@ -76,7 +77,7 @@ dialog p { margin-top:14px; line-height:1.5 }
 dialog button { float:right; font-size:26px }
 pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:18px; color:var(--paper); background:var(--ink); font:14px/1.6 var(--mono) }
 @media(max-width:1250px) {
-  .meta { flex-direction:column; font-size:13px }
+  .meta { flex-direction:column; font-size:13px; letter-spacing:-.04em }
   .bar { aspect-ratio:2.15 }
 }
 @media(max-width:1050px) {
@@ -111,9 +112,8 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:18px; color:var(--pa
   .search input { width:108px }
   .picker,.copy-set,.download { font-size:13px }
   .download { padding-inline:11px; gap:5px }
-  .stories .bar { aspect-ratio:.6 }
-  .stories .swatches { column-gap:4px }
-  .stories .meta { font-size:11px; hyphens:auto }
+  .stories .swatches { --gap:4px; --ratio:.6 }
+  .stories .meta { font-size:11px }
   .stories .copy-set span { display:none }
   .stories .copy-set { padding:8px }
   .stories section { padding:15px 10px 22px }
@@ -125,6 +125,12 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:18px; color:var(--pa
   .search input { width:94px }
   .picker { gap:4px }
 }
+@media(max-width:359px) {
+  body { width:94% }
+  .sun { right:3% }
+  .swatches { column-gap:8px }
+  .meta { font-size:12px; letter-spacing:-.05em }
+}
 </style>
 </head>
 <body>
@@ -133,23 +139,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:18px; color:var(--pa
     <h1>los-angeles<span>.css</span></h1>
     <p>75 colors of Los Angeles, from June Gloom to Coyote Eyes.</p>
   </div>
-  <svg class="sun" aria-hidden="true" viewBox="0 0 260 145">
-    <defs>
-      <clipPath id="disk"><circle cx="130" cy="145" r="130"/></clipPath>
-      <path id="palm" d="M-3 0Q-1-51-4-93L-7-92Q-16-86-18-74Q-20-90-11-96Q-22-96-31-84Q-28-98-14-100Q-22-104-35-99Q-24-110-10-104Q-17-113-30-115Q-11-119-5-105Q-6-116-1-124Q3-116 0-105Q9-119 24-115Q12-113 6-104Q18-109 28-99Q17-103 6-100Q22-97 24-83Q16-94 4-95Q12-85 8-74Q7-87-2-93Q0-48 4 0Z"/>
-    </defs>
-    <g clip-path="url(#disk)">
-      <path fill="var({{Golden Hour}})" d="M0 0h260v145H0z"/>
-      <path fill="var({{Fruit Cart Mango}})" d="M0 35h260v110H0z"/>
-      <path fill="var({{Angels Flight}})" d="M0 54h260v91H0z"/>
-      <path fill="var({{Guava Paleta}})" d="M0 73h260v72H0z"/>
-      <path fill="var({{Valley Crape Myrtle}})" d="M0 93h260v52H0z"/>
-      <path fill="var({{Sunset Boulevard}})" d="M0 110l48-6 20 4 34-8 21 6 19-4 34 4 13-9 24-3 26 12 21-4v43H0z"/>
-      <path fill="var({{San Gabriel Mountains}})" d="M0 107l35 8 25 4 17-5 29 10 17-5 13-1 27-9 28 5 20-2 19 6 30-5v32H0z"/>
-      <path fill="var({{Mount Baldy}})" d="M0 126l18 4 35-3 44 8 41-12 27 4 33-4 30 6 32-1v17H0z"/>
-    </g>
-    <g fill="var({{Palos Verdes}})"><use href="#palm" transform="translate(178 145) rotate(5) scale(1.07)"/><use href="#palm" transform="translate(144 145) rotate(-5) scale(.66)"/></g>
-  </svg>
+  __PIXEL_SUNSET__
 </header>
 <div class="tools">
   <div class="tabs" role="group" aria-label="View">
@@ -196,7 +186,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:18px; color:var(--pa
 </dialog>
 <div id="notice" role="status"></div>
 <script>
-const {colors, cards} = __PALETTE_DATA__;
+const {colors, cards, fullNames} = __PALETTE_DATA__;
 const gallery = document.querySelector("#gallery");
 const search = document.querySelector("input");
 const picker = document.querySelector("select");
@@ -262,15 +252,25 @@ async function copy(text, message) {
   notice.textContent = "Copied " + message;
   timeout = setTimeout(() => {notice.textContent = ""},2200);
 }
+function postcardLabel(name) {
+  // Keep three-word labels on at most two lines, e.g. “Little Ethiopia” / “Coffee”.
+  const words = name.split(" ");
+  if (words.length !== 3) return name;
+  const [first, middle, last] = words;
+  return first.length <= last.length && middle !== "al"
+    ? first + "\u00a0" + middle + " " + last
+    : first + " " + middle + "\u00a0" + last;
+}
 function chip(c) {
   const b = document.createElement("button");
   b.className = "chip";
-  b.title = "Copy " + value(c);
-  b.setAttribute("aria-label",c.name + " · " + b.title);
+  const label = fullNames[c.name] || c.name;
+  b.title = label + " · Copy " + value(c);
+  b.setAttribute("aria-label",c.name + " · Copy " + value(c));
   b.innerHTML = '<span class="bar">' + icon + '</span><span class="meta"><span class="token"></span><span class="hex"></span></span>';
   b.firstChild.style.backgroundColor = "var(" + c.variable + ")";
   b.style.setProperty("--on",contrast(c.hex));
-  b.querySelector(".token").textContent = story ? c.name : c.variable;
+  b.querySelector(".token").textContent = story ? postcardLabel(c.name) : c.variable;
   b.querySelector(".hex").textContent = c.hex;
   b.onclick = () => copy(value(c),value(c));
   return b;
@@ -281,7 +281,7 @@ function render() {
   gallery.classList.toggle("stories",story);
   for (const {title,items} of story ? stories : groups) {
     const matches = fold(title).includes(q) ? items : items.filter(c =>
-      [c.name,c.variable,c.hex,c.group].some(v => fold(v).includes(q)));
+      [c.name,c.variable,c.hex,c.group,fullNames[c.name] || ""].some(v => fold(v).includes(q)));
     if (!matches.length) continue;
     const visible = story ? items : matches;
     const section = document.createElement("section");
