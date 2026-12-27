@@ -1,17 +1,18 @@
-"""Run with python3 -m unittest discover -s tests. No fonts or API key needed."""
+"""Run with python3 -m unittest discover -s tests. No fonts, PDF libs, or API key needed."""
 
 import csv
+import io
 import json
+import os
 import re
-import shutil
-import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr
 from pathlib import Path
 from unittest.mock import patch
 
-from studio import geocode, palette, sunset
+from studio import geocode, palette, sunset, web
 from studio import print as renderer
 
 
@@ -30,45 +31,50 @@ class PaletteTest(unittest.TestCase):
             writer.writerows(self.rows)
 
     def test_csv_order_and_custom_variable_reach_exports(self):
-        # Build an isolated copy with an intentionally non-derived token and reordered rows.
+        # Build directly in-process with an intentionally non-derived token and reordered rows.
         self.rows[0], self.rows[1] = self.rows[1], self.rows[0]
         for i, row in enumerate(self.rows):
             row["variable"] = f"--test-{i}"
-        studio = self.root / "studio"
-        shutil.copytree(palette.CSV_PATH.parent, studio, ignore=shutil.ignore_patterns("__pycache__"))
-        self.path = studio / "colors.csv"
         self.write_rows()
         out = self.root / "output"
         (out / "pdf").mkdir(parents=True)
-        (out / "pdf/03-css-variables.pdf").touch()
-        subprocess.run(
-            [sys.executable, "-c", "from studio import print as p; p.web_files(); p.css()"],
-            cwd=self.root,
-            check=True,
-        )
-        css = (out / "site/los-angeles.css").read_text()
+        (out / "pdf/03-css-variables.pdf").write_bytes(b"%PDF-test")
+
+        custom = palette.load_palette(self.path)
+        web.build_web(custom, out_dir=out)
+
+        css = (out / "site/los-angeles.css").read_text(encoding="utf-8")
         expected = [(row["variable"], row["hex"]) for row in self.rows]
         self.assertEqual(re.findall(r"  (--[\w-]+): (#[0-9a-fA-F]{6});", css), expected)
-        self.assertEqual((out / "package/los-angeles.css").read_text(), css)
-        self.assertEqual((out / "los-angeles.css").read_text(), css.replace("--test-", "--la-test-"))
-        entries = json.loads((out / "package/colors.json").read_text())
+        self.assertEqual((out / "package/los-angeles.css").read_text(encoding="utf-8"), css)
+        self.assertEqual((out / "site/los-angeles.pdf").read_bytes(), b"%PDF-test")
+        entries = json.loads((out / "package/colors.json").read_text(encoding="utf-8"))
         self.assertEqual([(c["variable"], c["hex"]) for c in entries], expected)
-        site = (out / "site/index.html").read_text()
+        site = (out / "site/index.html").read_text(encoding="utf-8")
         self.assertIn(css, site)
-        svg = (out / "site/pixel-sunset.svg").read_text().strip()
+        svg = (out / "site/pixel-sunset.svg").read_text(encoding="utf-8").strip()
         self.assertIn(svg, site)
         self.assertIn('viewBox="0 0 64 35"', svg)
         self.assertEqual(svg.count("<path "), len(sunset.BANDS))
         for name in sunset.BANDS:
-            self.assertIn(renderer.COLORS[name], svg)
+            self.assertIn(custom.colors[name], svg)
         data = json.loads(re.search(r"const \{colors, cards, fullNames\} = (.*);", site)[1])
         self.assertEqual(data["colors"], entries)
         self.assertEqual(data["fullNames"]["Mooncake"], "Monterey Park Mooncake")
         self.assertEqual(data["fullNames"]["PCH"], "Pacific Coast Highway")
-        for text in (site, (out / "package/README.md").read_text()):
+        for text in (site, (out / "package/README.md").read_text(encoding="utf-8")):
             self.assertNotIn("{{", text)
             self.assertIn("var(--test-", text)
             self.assertNotIn("var(--june-gloom)", text)
+
+    def test_web_build_without_prebuilt_pdf_does_not_crash(self):
+        out = self.root / "output"
+        stderr = io.StringIO()
+        with redirect_stderr(stderr):
+            renderer.main(["--web", "--out", str(out)])
+        self.assertTrue((out / "site/index.html").exists())
+        self.assertFalse((out / "site/los-angeles.pdf").exists())
+        self.assertIn("skipped copying los-angeles.pdf", stderr.getvalue())
 
     def test_geocoder_uses_csv_tokens_without_network(self):
         self.rows = [row for row in self.rows if geocode.QUERIES[row["name"]] is None][:2]
@@ -80,18 +86,48 @@ class PaletteTest(unittest.TestCase):
             sys, "argv", ["geocode.py", "--input", str(self.path), "--output", str(dest)]
         ), patch("builtins.print"):
             geocode.main()
-        locations = json.loads(dest.read_text())
+        locations = json.loads(dest.read_text(encoding="utf-8"))
         self.assertEqual([r["variable"] for r in locations], [r["variable"] for r in self.rows])
 
-    def test_bad_tokens_and_split_collections_fail(self):
+    def test_geocoder_reads_dotenv_without_shell(self):
+        env_file = self.root / ".env"
+        env_file.write_text('# comment\nexport GOOGLE_GEOCODER="secret-key-123"\n', encoding="utf-8")
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(geocode.get_api_key(env_file), "secret-key-123")
+            with self.assertRaises(geocode.GeocodeError):
+                geocode.get_api_key(self.root / "missing.env")
+
+    def test_bad_tokens_split_collections_and_malformed_rows_fail(self):
         for value in ("", "plain", "--bad token", self.rows[1]["variable"]):
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, "variable"):
                 self.rows[0]["variable"] = value
                 self.write_rows()
                 palette.read_colors(self.path)
+
+        # Untrimmed full_name
+        self.rows = palette.read_colors()
+        self.rows[0]["full_name"] = " Hollywood Sign "
+        self.write_rows()
+        with self.assertRaisesRegex(ValueError, "full_name"):
+            palette.read_colors(self.path)
+
+        # Extra unquoted column
+        self.rows = palette.read_colors()
+        self.write_rows()
+        with self.path.open("a", encoding="utf-8") as file:
+            file.write("Daytime,Extra,--extra,#112233,,overflow\n")
+        with self.assertRaisesRegex(ValueError, "extra column"):
+            palette.read_colors(self.path)
+
+        # Split collection
+        self.rows = palette.read_colors()
         self.rows[0], self.rows[-1] = self.rows[-1], self.rows[0]
         with self.assertRaisesRegex(ValueError, "together"):
             palette.display_groups(self.rows)
+
+    def test_sunset_validates_band_count(self):
+        with self.assertRaisesRegex(ValueError, "9 sky colors"):
+            sunset.pixel_sunset(["#000000"] * 3)
 
     def test_short_names_keep_their_context(self):
         rows = {r["name"]: r for r in self.rows}
@@ -99,18 +135,29 @@ class PaletteTest(unittest.TestCase):
         self.assertEqual(rows["LAPD Helicopter"]["hex"], "#151B22")
         self.assertEqual(rows["405 Brake Lights"]["variable"], "--405-brake-lights")
         self.assertEqual(rows["101 Headlights"]["variable"], "--101-headlights")
-        for name, place in (("Queen Mary", "Long Beach"), ("Chinatown Plaza", "Central Plaza"),
-                            ("Mooncake", "Monterey Park")):
+        for name, place in (
+            ("Queen Mary", "Long Beach"),
+            ("Chinatown Plaza", "Central Plaza"),
+            ("Mooncake", "Monterey Park"),
+        ):
             self.assertIn(place, rows[name]["full_name"])
             self.assertIn(place, geocode.QUERIES[name])
 
-    def test_references(self):
-        names = set(renderer.COLORS)
+    def test_references_and_stamp_contrast(self):
+        pal = palette.load_palette()
+        names = set(pal.colors)
         self.assertEqual(names, set(geocode.QUERIES))
         self.assertFalse(set(sunset.BANDS) - names)
-        self.assertEqual(len(renderer.CARDS), 8)
-        for title, _, stamp, lineup in renderer.CARDS:
+        self.assertFalse({n for row in renderer.FIELD for n in row} - names)
+        self.assertFalse({n for group in renderer.STRIPS.values() for n in group} - names)
+        self.assertEqual(len(web.CARDS), 8)
+        for title, _, stamp, lineup in web.CARDS:
             self.assertIn(stamp, names)
             self.assertEqual(len(lineup), 5, title)
             self.assertFalse(set(lineup) - names, title)
-        self.assertEqual(renderer.CARDS[-1][3].count(renderer.BRAKES), 3)
+        self.assertEqual(web.CARDS[-1][3].count(web.BRAKES), 3)
+        # Bright stamps get dark ink; dark stamps stay light.
+        self.assertEqual(renderer.type_color(pal.colors["Angels Flight"]), "#090B0C")
+        self.assertEqual(renderer.type_color(pal.colors["405 Brake Lights"]), "#090B0C")
+        self.assertEqual(renderer.type_color(pal.colors["Port of LA"]), renderer.WHITE)
+        self.assertEqual(renderer.type_color(pal.colors["Griffith Park"]), renderer.WHITE)

@@ -2,9 +2,18 @@
 
 import csv
 import re
+from dataclasses import dataclass
 from pathlib import Path
 
 CSV_PATH = Path(__file__).with_name("colors.csv")
+
+
+@dataclass(frozen=True)
+class Palette:
+    rows: list[dict[str, str]]
+    groups: dict[str, list[str]]
+    colors: dict[str, str]
+    variables: dict[str, str]
 
 
 def read_colors(path=CSV_PATH):
@@ -17,10 +26,15 @@ def read_colors(path=CSV_PATH):
 
     seen = {field: set() for field in ("name", "variable", "hex")}
     for line, row in enumerate(rows, 2):
+        if None in row:
+            raise ValueError(f"{path}:{line}: unexpected extra column(s)")
         for field in fields:
             value = row[field]
             if not value or value.strip() != value:
                 raise ValueError(f"{path}:{line}: missing or untrimmed {field}")
+        full_name = row.get("full_name")
+        if full_name and full_name.strip() != full_name:
+            raise ValueError(f"{path}:{line}: untrimmed full_name")
         if not re.fullmatch(r"--[a-z0-9]+(?:-[a-z0-9]+)*", row["variable"]):
             raise ValueError(f"{path}:{line}: invalid CSS variable {row['variable']!r}")
         if not re.fullmatch(r"#[0-9a-fA-F]{6}", row["hex"]):
@@ -48,3 +62,13 @@ def display_groups(rows):
     if set(groups) != {"Daytime", "Golden Hour", "After Dark"} or any(len(g) != 25 for g in groups.values()):
         raise ValueError("Expected 25 colors each in Daytime, Golden Hour and After Dark")
     return groups
+
+
+def load_palette(path=CSV_PATH):
+    rows = read_colors(path)
+    return Palette(
+        rows=rows,
+        groups=display_groups(rows),
+        colors={row["name"]: row["hex"] for row in rows},
+        variables={row["name"]: row["variable"] for row in rows},
+    )

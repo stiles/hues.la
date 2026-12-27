@@ -1,13 +1,12 @@
 """Geocode the locations in colors.csv with Google's Geocoding API.
 
 Usage: python3 studio/geocode.py [--refresh]
-Reads GOOGLE_GEOCODER from the environment, or from ~/.zshrc if unset.
+Reads GOOGLE_GEOCODER from the environment or from .env in the repo root.
 """
 
 import argparse
 import json
 import os
-import subprocess
 import sys
 import tempfile
 import time
@@ -122,26 +121,32 @@ def normalize(name):
 LOOKUP = {normalize(name): query for name, query in QUERIES.items()}
 
 
-def get_api_key():
+def _read_dotenv_key(env_path, name="GOOGLE_GEOCODER"):
+    if not env_path.exists():
+        return ""
+    for raw in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("export "):
+            line = line[7:].strip()
+        key, sep, value = line.partition("=")
+        if sep and key.strip() == name:
+            value = value.strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+                value = value[1:-1]
+            return value.strip()
+    return ""
+
+
+def get_api_key(env_path=None):
     key = os.environ.get("GOOGLE_GEOCODER", "").strip()
     if key:
         return key
-    zshrc = Path.home() / ".zshrc"
-    if zshrc.exists():
-        try:
-            result = subprocess.run(
-                ["zsh", "-ic", 'printf "\\0%s\\0" "$GOOGLE_GEOCODER"'],
-                stdin=subprocess.DEVNULL,
-                capture_output=True,
-                text=True,
-                timeout=10,
-            )
-            parts = result.stdout.split("\0")
-            if len(parts) >= 3 and parts[-2].strip():
-                return parts[-2].strip()
-        except (OSError, subprocess.TimeoutExpired):
-            pass
-    raise GeocodeError("GOOGLE_GEOCODER is not set in the environment or ~/.zshrc.")
+    key = _read_dotenv_key(env_path or (ROOT / ".env"))
+    if key:
+        return key
+    raise GeocodeError("GOOGLE_GEOCODER is not set in the environment or .env.")
 
 
 def geocode(query, key):

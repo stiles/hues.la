@@ -1,10 +1,10 @@
-# los-angeles.css
+# hues.la
 
-**75 colors of Los Angeles, from June Gloom to Coyote Eyes.**
+**A field guide to Los Angeles in 75 colors.**
 
 This started with a daughter making an [8 × 10 Christmas print](posters/07-chips-daytime-print-8x10.png) for her mom. The delight was in the names. Paco’s Tacos, the 405 and a particular shade of gray sky all belonged on the same wall.
 
-Publish the free [website](output/site/index.html) at `hues.la`, with all 75 colors, eight postcards and printable downloads. Keep `los-angeles.css` as the heading on the site and poster, and use `hues.la` as the address.
+Publish the free [website](output/site/index.html) at `hues.la`, with all 75 colors, eight postcards and printable downloads. Use `hues.la` as the brand and site masthead, and keep `los-angeles.css` as the downloadable stylesheet, package and CSS-variables poster title.
 
 ## Launch checklist
 
@@ -86,7 +86,7 @@ Keep Paco’s Tacos unchanged because it comes from the original family print. K
 - Keep names and hex codes outside the swatches on the website and the main poster.
 - Search, copying and CSS downloads already work. Keep the main download at `/los-angeles.css`.
 - Keep all three red stops in the “I’m five minutes away” postcard and its CSS gradient.
-- Publish the unprefixed stylesheet from [output/site/los-angeles.css](output/site/los-angeles.css). The earlier prefixed version is [output/los-angeles.css](output/los-angeles.css).
+- Publish the unprefixed stylesheet from [output/site/los-angeles.css](output/site/los-angeles.css).
 - Keep the original family gift and [other design studies](output/comparison.png) in the studio archive unless the family wants to publish them. Agree on family credit before adding names or photos.
 - If the number of colors changes, update the counts in the site, package and prints, and check the poster layout.
 
@@ -94,21 +94,20 @@ Keep Paco’s Tacos unchanged because it comes from the original family print. K
 
 Edit [colors.csv](studio/colors.csv) to set each color’s collection, display name, CSS variable and hex value. Move whole rows to change the order. Keep each collection in one block of 25. A spelling change in `name` leaves `variable` alone. Use the optional `full_name` column for the longer name shown on hover and matched by search.
 
-[print.py](studio/print.py) selects colors by display name for the eight postcards and smaller design studies. If a name changes, check those references, the sunset colors in [sunset.py](studio/sunset.py), the `{{Color Name}}` placeholders in [site.html](studio/site.html) and the [package guide](studio/package/README.md), and the query in [geocode.py](studio/geocode.py).
+[web.py](studio/web.py) and [print.py](studio/print.py) select colors by display name for the eight postcards and smaller design studies. If a name changes, check those references, the sunset colors in [sunset.py](studio/sunset.py), the `{{Color Name}}` placeholders in [site.html](studio/site.html) and the [package guide](studio/package/README.md), and the query in [geocode.py](studio/geocode.py).
 
-Use Python 3.11+ on macOS with ReportLab and pypdf. The renderer also needs Poppler, the Mac system fonts and JetBrains Mono Regular and Medium.
+Use Python 3.11+ with the dependencies in [pyproject.toml](pyproject.toml) (`reportlab` and `pypdf`). Print rendering also needs macOS system fonts, JetBrains Mono Regular and Medium, and Poppler's `pdftocairo`. Rebuilding only the website (`--web`) uses the Python standard library alone.
 
 ```sh
 python3 -m unittest discover -s tests
-python3 studio/print.py
+python3 studio/print.py --web
+.venv/bin/python studio/print.py
 python3 -m http.server 8000 --bind 127.0.0.1 --directory output/site
 ```
 
-The regular build includes the sunset in the page and saves `output/site/pixel-sunset.svg`. To revisit the ASCII and type-only alternatives, run `python3 studio/header_study.py` after the build and open the [comparison](output/review/headers.html).
+Pass `--previews` to `studio/print.py` to build PDFs, 72-DPI previews and the website without rendering 300-DPI PNGs. The regular build includes the sunset in the page and saves `output/site/pixel-sunset.svg`.
 
-Run `python3 studio/geocode.py` to update the local location data. It reuses cached queries. New queries use the Google Geocoding API. Region names such as East LA Mural and Valley Crape Myrtle use representative locations.
-
-Add a `--web` option to `studio/print.py` so website changes can be rebuilt without rerendering the posters.
+Run `python3 studio/geocode.py` to update the local location data. It reuses cached queries. New queries use the Google Geocoding API (set `GOOGLE_GEOCODER` in the environment or `.env`). Region names such as East LA Mural and Valley Crape Myrtle use representative locations.
 
 ## After launch
 

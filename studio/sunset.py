@@ -66,6 +66,8 @@ def sunset_grid():
 
 
 def pixel_sunset(sky):
+    if len(sky) != len(BANDS):
+        raise ValueError(f"Expected {len(BANDS)} sky colors, got {len(sky)}")
     # Combine contiguous pixels and emit one SVG path for each color.
     paths = [[] for _ in sky]
     for y, row in enumerate(sunset_grid()):

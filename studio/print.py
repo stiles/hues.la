@@ -1,110 +1,94 @@
-"""Build the Los Angeles prints, postcard fronts, and CSS from colors.csv.
+"""Build the Los Angeles prints, postcard fronts, website, and CSS package from colors.csv.
 
-Run with Python 3.11+ on macOS. Requires reportlab, pypdf, JetBrains Mono
-Regular in ~/Library/Fonts, and Poppler's pdftocairo for previews.
+Usage:
+  python3 studio/print.py             # Build prints, 72/300-DPI PNGs, comparison, and web files
+  python3 studio/print.py --previews  # Build PDFs, 72-DPI previews, and web files (skip 300-DPI PNGs)
+  python3 studio/print.py --web       # Build website and npm package only (stdlib only, no fonts/Poppler)
+
+Print rendering requires Python 3.11+ on macOS with reportlab, pypdf,
+JetBrainsMono-Regular.ttf and JetBrainsMono-Medium.ttf in ~/Library/Fonts,
+and Poppler's pdftocairo for PNG previews.
 """
 
-import json
-import re
+import argparse
+import os
 import shutil
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 from io import BytesIO
 from math import cos, pi, sin
 from pathlib import Path
 from subprocess import run
 
-from pypdf import PdfReader, PdfWriter
-from pypdf.generic import (
-    ArrayObject,
-    DecodedStreamObject,
-    DictionaryObject,
-    NameObject,
-    NumberObject,
-)
-from reportlab.lib.colors import HexColor
-from reportlab.pdfbase import pdfmetrics as fonts
-from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.pdfgen.canvas import Canvas
-
 if __package__:
-    from .palette import display_groups, read_colors
-    from .sunset import BANDS, pixel_sunset
+    from .palette import CSV_PATH, load_palette
+    from .web import BRAKES, CARDS, OUT, STUDIO, build_web
 else:
-    from palette import display_groups, read_colors
-    from sunset import BANDS, pixel_sunset
+    from palette import CSV_PATH, load_palette
+    from web import BRAKES, CARDS, OUT, STUDIO, build_web
 
-ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "output"
-PDF = OUT / "pdf"
-PREVIEW = OUT / "previews"
-RASTER = OUT / "png-300dpi"
 W, H = 20 * 72, 30 * 72
 WHITE, INK = "#FFFFFF", "#191C1B"
 PAPER = "#FAF8F3"
 ACCENT = "#D9482F"
-
-ROWS = read_colors()
-GROUPS = display_groups(ROWS)
-COLORS = {row["name"]: row["hex"] for row in ROWS}
-VARIABLES = {row["name"]: row["variable"] for row in ROWS}
+ICC_PROFILE = Path("/System/Library/ColorSync/Profiles/sRGB Profile.icc")
 
 
-def render_variables(template):
-    """Resolve {{color name}} references in the site and package guide."""
-    return re.sub(r"\{\{([^{}]+)\}\}", lambda match: VARIABLES[match[1]], template)
+@lru_cache(maxsize=1)
+def _print_libs():
+    try:
+        from pypdf import PdfReader, PdfWriter
+        from pypdf.generic import (
+            ArrayObject,
+            DecodedStreamObject,
+            DictionaryObject,
+            NameObject,
+            NumberObject,
+        )
+        from reportlab.lib.colors import HexColor
+        from reportlab.pdfbase import pdfmetrics as fonts
+        from reportlab.pdfbase.ttfonts import TTFont
+        from reportlab.pdfgen.canvas import Canvas
+    except ModuleNotFoundError as exc:
+        raise RuntimeError(
+            f"Missing print dependency ({exc.name}). Run with .venv/bin/python or install from pyproject.toml, "
+            "or pass --web to rebuild only the site and package."
+        ) from None
+    return {
+        "PdfReader": PdfReader,
+        "PdfWriter": PdfWriter,
+        "ArrayObject": ArrayObject,
+        "DecodedStreamObject": DecodedStreamObject,
+        "DictionaryObject": DictionaryObject,
+        "NameObject": NameObject,
+        "NumberObject": NumberObject,
+        "HexColor": HexColor,
+        "fonts": fonts,
+        "TTFont": TTFont,
+        "Canvas": Canvas,
+    }
 
 
-def stylesheet(*, prefixed=False):
-    lines = [":root {"]
-    used = set()
-    for group, names in GROUPS.items():
-        if len(lines) > 1:
-            lines.append("")
-        lines.append(f"  /* {group} */")
-        for name in names:
-            key = VARIABLES[name]
-            if prefixed and not key.startswith("--la-"):
-                key = "--la-" + key[2:]
-            if key in used:
-                raise ValueError(f"Duplicate CSS property {key}")
-            used.add(key)
-            lines.append(f"  {key}: {COLORS[name]};")
-    return "\n".join(lines) + "\n}\n"
+@lru_cache(maxsize=1)
+def _icc_bytes():
+    if not ICC_PROFILE.exists():
+        raise FileNotFoundError(f"Required macOS sRGB ICC profile not found: {ICC_PROFILE}")
+    return ICC_PROFILE.read_bytes()
 
 
-def css():
-    (OUT / "los-angeles.css").write_text(stylesheet(prefixed=True))
-
-
-def web_files():
-    """Use the printed tokens in both the local website and the CSS-only npm package."""
-    site, package = OUT / "site", OUT / "package"
-    for folder in (site, package):
-        folder.mkdir(parents=True, exist_ok=True)
-        (folder / "los-angeles.css").write_text(stylesheet())
-    entries = [
-        {"name": r["name"], "variable": r["variable"], "hex": r["hex"], "group": r["palette"]}
-        for r in ROWS
-    ]
-    (package / "colors.json").write_text(json.dumps(entries, indent=2, ensure_ascii=False) + "\n")
-    source = ROOT / "studio" / "package"
-    shutil.copyfile(source / "package.json", package / "package.json")
-    (package / "README.md").write_text(render_variables((source / "README.md").read_text()))
-
-    cards = [{"title": title, "names": names} for title, _, _, names in CARDS]
-    full_names = {r["name"]: r["full_name"] for r in ROWS if r.get("full_name")}
-    payload = {"colors": entries, "cards": cards, "fullNames": full_names}
-    data = json.dumps(payload, ensure_ascii=False).replace("<", "\\u003c")
-    template = render_variables((ROOT / "studio" / "site.html").read_text())
-    html = template.replace("__PALETTE_DATA__", data).replace("__PALETTE_CSS__", stylesheet())
-    sunset = pixel_sunset([COLORS[name] for name in BANDS])
-    (site / "index.html").write_text(html.replace("__PIXEL_SUNSET__", sunset))
-    (site / "pixel-sunset.svg").write_text(sunset + "\n")
-    shutil.copyfile(PDF / "03-css-variables.pdf", site / "los-angeles.pdf")
+def _require_pdftocairo():
+    if shutil.which("pdftocairo") is None:
+        raise FileNotFoundError(
+            "Poppler's pdftocairo was not found on PATH. Install poppler (e.g. `brew install poppler`)."
+        )
 
 
 def register_fonts():
+    libs = _print_libs()
+    fonts, TTFont = libs["fonts"], libs["TTFont"]
     mac = Path("/System/Library/Fonts")
-    for family, file, face in [
+    specs = [
         ("Grotesk", mac / "HelveticaNeue.ttc", 10),
         ("Bold", mac / "HelveticaNeue.ttc", 1),
         ("Roman", mac / "Supplemental/Bodoni 72.ttc", 0),
@@ -112,31 +96,40 @@ def register_fonts():
         ("Display", mac / "Supplemental/Bodoni 72.ttc", 2),
         ("Mono", Path.home() / "Library/Fonts/JetBrainsMono-Regular.ttf", 0),
         ("MonoMedium", Path.home() / "Library/Fonts/JetBrainsMono-Medium.ttf", 0),
-    ]:
+    ]
+    missing = [str(file) for _, file, _ in specs if not file.exists()]
+    if missing:
+        raise FileNotFoundError(f"Required font file(s) not found: {', '.join(sorted(set(missing)))}")
+    for family, file, face in specs:
         fonts.registerFont(TTFont(family, str(file), subfontIndex=face))
 
 
 def rect(c, x, y, w, h, color):
+    HexColor = _print_libs()["HexColor"]
     c.setFillColor(HexColor(color))
     c.rect(x, H - y - h, w, h, stroke=0, fill=1)
 
 
 def circle(c, x, y, r, color):
+    HexColor = _print_libs()["HexColor"]
     c.setFillColor(HexColor(color))
     c.circle(x, H - y, r, stroke=0, fill=1)
 
 
 def line(c, x, y, a, b, width, color):
+    HexColor = _print_libs()["HexColor"]
     c.setStrokeColor(HexColor(color))
     c.setLineWidth(width)
     c.line(x, H - y, a, H - b)
 
 
 def width(text, font, size, tracking=0):
+    fonts = _print_libs()["fonts"]
     return fonts.stringWidth(text, font, size) + tracking * (len(text) - 1)
 
 
 def label(c, text, x, y, font, size, color=INK, tracking=0, align="left", limit=None):
+    HexColor = _print_libs()["HexColor"]
     length = width(text, font, size, tracking)
     if limit is not None and length > limit + 0.01:
         raise ValueError(f"{text} is {length:.1f} pt wide, limit {limit:.1f}")
@@ -184,14 +177,15 @@ FIELD = [
 ]
 
 
-def field(c):
+def field(c, palette):
+    colors = palette.colors
     rect(c, 0, 0, W, H, PAPER)
     edge, gap = 80, 9
     w, h = (W - 2 * edge - 4 * gap) / 5, (1840 - edge - 5 * gap) / 6
     for i, row in enumerate(FIELD):
         for j, name in enumerate(row):
             x, y = edge + j * (w + gap), edge + i * (h + gap)
-            color = COLORS[name]
+            color = colors[name]
             fg = type_color(color)
             rect(c, x, y, w, h, color)
             lines = split_name(name, "Grotesk", 22, w - 34, -0.4)
@@ -205,7 +199,7 @@ def field(c):
         2047,
         118,
         [
-            COLORS[n]
+            colors[n]
             for n in (
                 "Golden Hour",
                 "Fruit Cart Mango",
@@ -269,7 +263,8 @@ def sky_symbol(c, x, y, column):
         line(c, x + 6, y - 8, x + 18, y - 8, 2, INK)
 
 
-def strips(c):
+def strips(c, palette):
+    colors = palette.colors
     rect(c, 0, 0, W, H, "#ECE9E1")
     title = [("Los Angeles", "Roman", -3.5), (" in ", "Italic", -3), ("Color", "Roman", -3.5)]
     fs = 139
@@ -286,18 +281,19 @@ def strips(c):
         sky_symbol(c, x + w - inset - 24, 360, col)
         for i, name in enumerate(names):
             y = 421 + 236 * i
-            rect(c, x + inset, y, w - 2 * inset, 176, COLORS[name])
+            rect(c, x + inset, y, w - 2 * inset, 176, colors[name])
             label(c, name, x + inset, y + 205, "Grotesk", 19.5, INK, -0.3, limit=w - 2 * inset - 100)
-            label(c, COLORS[name], x + w - inset, y + 205, "Mono", 16, "#424446", align="right")
+            label(c, colors[name], x + w - inset, y + 205, "Mono", 16, "#424446", align="right")
 
 
-def atlas(c, *, light=False, variables=False):
+def atlas(c, palette, *, light=False, variables=False):
+    colors = palette.colors
     if light:
         bg, fg, muted, rule = PAPER, INK, "#525961", "#A6A8A7"
         accent = ACCENT
     else:
         bg, fg, muted, rule = "#11151B", "#FBF8EF", "#C0C6CB", "#6E757B"
-        accent = COLORS["Guava Paleta"]
+        accent = colors["Guava Paleta"]
     rect(c, 0, 0, W, H, bg)
     edge, gap = 74, 18
     w = (W - edge * 2 - 4 * gap) / 5
@@ -313,30 +309,40 @@ def atlas(c, *, light=False, variables=False):
         -5,
     )
     label(c, "75 colors", W - edge, 156, "Mono", 20, muted, align="right")
-    for idx, (group, names) in enumerate(GROUPS.items()):
+    for idx, (group, names) in enumerate(palette.groups.items()):
         y0 = 263 + 635 * idx
         label(c, group, edge, y0, "Grotesk", 32, fg, -0.8)
         line(c, edge + width(group, "Grotesk", 32, -0.8) + 20, y0 - 10, W - edge, y0 - 10, 0.95, rule)
         for n, name in enumerate(names):
             x, y = edge + n % 5 * (w + gap), y0 + 22 + n // 5 * 111
-            rect(c, x, y, w, 67, COLORS[name])
-            text = VARIABLES[name] if variables else name
+            rect(c, x, y, w, 67, colors[name])
+            text = palette.variables[name] if variables else name
             font = "MonoMedium" if variables else "Grotesk"
             fs = min(14.6 if variables else 16.5, (w - 71 + 0.23 * (len(text) - 1)) / width(text, font, 1))
             label(c, text, x, y + 89, font, fs, fg, -0.23, limit=w - 71)
-            label(c, COLORS[name], x + w, y + 89, "Mono", 13.4, muted, align="right")
+            label(c, colors[name], x + w, y + 89, "Mono", 13.4, muted, align="right")
 
 
-def atlas_light(c):
-    atlas(c, light=True)
+def atlas_light(c, palette):
+    atlas(c, palette, light=True)
 
 
-def atlas_variables(c):
-    atlas(c, light=True, variables=True)
+def atlas_variables(c, palette):
+    atlas(c, palette, light=True, variables=True)
 
 
-def export(stem, title, pages, size=(W, H)):
+def export(stem, title, pages, *, out_dir=OUT, size=(W, H), raster_jobs=None, resolutions=(72, 300)):
     """Embed the Mac sRGB profile as the default RGB space, leaving swatches vector."""
+    libs = _print_libs()
+    Canvas = libs["Canvas"]
+    PdfReader, PdfWriter = libs["PdfReader"], libs["PdfWriter"]
+    ArrayObject, DecodedStreamObject = libs["ArrayObject"], libs["DecodedStreamObject"]
+    DictionaryObject, NameObject, NumberObject = (
+        libs["DictionaryObject"],
+        libs["NameObject"],
+        libs["NumberObject"],
+    )
+
     buf = BytesIO()
     c = Canvas(buf, pagesize=size, initialFontName="Grotesk", invariant=1, pageCompression=1)
     for render in pages:
@@ -346,83 +352,45 @@ def export(stem, title, pages, size=(W, H)):
         c.restoreState()
         c.showPage()
     c.save()
+
     result = PdfWriter()
     result.add_metadata({"/Title": title, "/Creator": "Los Angeles color collection"})
     profile = DecodedStreamObject()
-    profile.set_data(Path("/System/Library/ColorSync/Profiles/sRGB Profile.icc").read_bytes())
+    profile.set_data(_icc_bytes())
     profile[NameObject("/N")] = NumberObject(3)
     profile[NameObject("/Alternate")] = NameObject("/DeviceRGB")
     icc = result._add_object(profile)
     for page in PdfReader(buf).pages:
         page = result.add_page(page)
-        page["/Resources"][NameObject("/ColorSpace")] = DictionaryObject(
-            {NameObject("/DefaultRGB"): ArrayObject([NameObject("/ICCBased"), icc])}
-        )
-    target = PDF / (stem + ".pdf")
+        resources = page["/Resources"]
+        colorspaces = resources.get("/ColorSpace")
+        if colorspaces is None:
+            colorspaces = DictionaryObject()
+            resources[NameObject("/ColorSpace")] = colorspaces
+        colorspaces[NameObject("/DefaultRGB")] = ArrayObject([NameObject("/ICCBased"), icc])
+
+    target = out_dir / "pdf" / (stem + ".pdf")
     result.write(target)
-    if size == (W, H):
-        for folder, res in [(PREVIEW, 72), (RASTER, 300)]:
-            run(
-                ["pdftocairo", "-singlefile", "-png", "-r", str(res), str(target), str(folder / stem)],
-                check=True,
-            )
-
-
-# Postcards use a 600 x 400 drawing scaled to either the wall sheet or 6 x 4 inches.
-BRAKES = "405 Brake Lights"
-CARDS = [
-    (
-        "Sunday in San Pedro",
-        "sailboat",
-        "Port of LA",
-        ["Marine Layer", "Port of LA", "San Pedro", "Guava Paleta", "Golden Hour"],
-    ),
-    (
-        "A pink box of conchas",
-        "concha",
-        "Valley Crape Myrtle",
-        ["June Gloom", "Union Station", "Olvera Street", "Pink Conchas", "Little Ethiopia Coffee"],
-    ),
-    (
-        "Swan boats for two",
-        "swan",
-        "Echo Park Lake",
-        ["Echo Park Lake", "Mexican Fan Palm", "Jacaranda", "Downtown Skyline", "Sodium Lights"],
-    ),
-    (
-        "Just one more wave",
-        "tower",
-        "Angels Flight",
-        ["PCH", "Salt Air", "Lifeguard Towers", "Venice Beach", "Golden Hour"],
-    ),
-    (
-        "Nine innings in July",
-        "baseball",
-        "Dodger Stadium",
-        ["Elysian Park", "Dodger Stadium", "Golden Hour", "Downtown Skyline", "Bacon Dogs"],
-    ),
-    (
-        "The view from Griffith",
-        "dome",
-        "Griffith Park",
-        ["Griffith Park", "Griffith Observatory", "LAPD Helicopter", "101 Headlights", "Coyote Eyes"],
-    ),
-    (
-        "After the encore",
-        "wiltern",
-        "Koreatown",
-        ["Koreatown", "Lakers Purple", "Metro K Line", "Taco Truck", "Trompo al Pastor"],
-    ),
-    (
-        "“I’m five minutes away”",
-        "plane",
-        "405 Brake Lights",
-        ["The 405", BRAKES, BRAKES, BRAKES, "LAX Pylons"],
-    ),
-]
+    if size == (W, H) and resolutions:
+        folders = {72: out_dir / "previews", 300: out_dir / "png-300dpi"}
+        for res in resolutions:
+            cmd = [
+                "pdftocairo",
+                "-singlefile",
+                "-png",
+                "-r",
+                str(res),
+                str(target),
+                str(folders[res] / stem),
+            ]
+            if raster_jobs is not None:
+                raster_jobs.append(cmd)
+            else:
+                run(cmd, check=True)
 
 
 def shape(c, color, *points, stroke=0):
+    HexColor = _print_libs()["HexColor"]
     path = c.beginPath()
     path.moveTo(points[0][0], H - points[0][1])
     for p in points[1:]:
@@ -441,7 +409,7 @@ def shape(c, color, *points, stroke=0):
 
 
 def stamp(c, motif, accent):
-    ink = "#FFFAEC"
+    ink = "#FFFAEC" if type_color(accent) == WHITE else "#090B0C"
     # All drawings fit into the 60 pt square above the tiny place name.
     rect(c, 0, 0, 78, 90, accent)
     for i in range(13):
@@ -571,12 +539,13 @@ def stamp(c, motif, accent):
         )
 
 
-def postcard(c, index):
+def postcard(c, palette, index):
+    colors = palette.colors
     title, motif, tint, names = CARDS[index]
     rect(c, 0, 0, 600, 400, WHITE)
     c.saveState()
     c.translate(492, -26)
-    stamp(c, motif, COLORS[tint])
+    stamp(c, motif, colors[tint])
     c.restoreState()
     # Postmark waves end just inside the perforated edge.
     for y in (44, 50, 56, 62):
@@ -593,12 +562,13 @@ def postcard(c, index):
     for word in title.split():
         label(c, word, cursor, 116, "Display", title_size, INK, -0.01 * title_size)
         cursor += width(word + " ", "Display", title_size, -0.01 * title_size) + 0.04 * title_size
-    assert cursor <= 480
+    if cursor > 480:
+        raise ValueError(f"Postcard title {title!r} overflowed to {cursor:.1f} pt (limit 480)")
     gap = 8
     w = (540 - 4 * gap) / 5
     for i, name in enumerate(names):
         x = 30 + i * (w + gap)
-        rect(c, x, 144, w, 157, COLORS[name])
+        rect(c, x, 144, w, 157, colors[name])
         fs, track = 14.2, -0.20
         lines = split_name(name, "Grotesk", fs, w, track)
         fs = min(fs, min((w - track * (len(t) - 1)) / width(t, "Grotesk", 1) for t in lines))
@@ -606,7 +576,7 @@ def postcard(c, index):
             label(c, t, x, 326 + 17 * j, "Grotesk", fs, INK, track, limit=w)
 
 
-def wall(c):
+def wall(c, palette):
     rect(c, 0, 0, W, H, "#ECE9E1")
     heading = [("Postcards ", "Roman", -2.7), ("from ", "Italic", -2.7), ("Los Angeles", "Roman", -2.7)]
     fs = 105
@@ -624,16 +594,16 @@ def wall(c):
         c.translate(x, H - y)
         c.scale(w / 600, w / 600)
         c.translate(0, -H)
-        postcard(c, i)
+        postcard(c, palette, i)
         c.restoreState()
 
 
-def front(index):
+def front(palette, index):
     def draw(c):
         c.translate(0, H)
         c.scale(0.72, 0.72)
         c.translate(0, -H)
-        postcard(c, index)
+        postcard(c, palette, index)
 
     return draw
 
@@ -646,8 +616,10 @@ POSTERS = [
 ]
 
 
-def comparison():
+def comparison(palette, *, out_dir=OUT):
     # Draw the four poster designs together for a quick wall-scale comparison.
+    libs = _print_libs()
+    Canvas, HexColor = libs["Canvas"], libs["HexColor"]
     border, gutter = 105, 90
     w, h = 2 * (W + border) + gutter, 2 * (H + border) + gutter
     content = BytesIO()
@@ -659,32 +631,93 @@ def comparison():
         c.translate(border + i % 2 * (W + gutter), border + (1 - i // 2) * (H + gutter))
         for delta, shade in [(18, "#CAC8C3"), (12, "#BFBDB8"), (6, "#B5B3AE")]:
             rect(c, delta * 0.45, delta, W, H, shade)
-        draw(c)
+        draw(c, palette)
         c.restoreState()
     c.showPage()
     c.save()
     run(
-        ["pdftocairo", "-singlefile", "-png", "-r", "34", "-", str(OUT / "comparison")],
+        ["pdftocairo", "-singlefile", "-png", "-r", "34", "-", str(out_dir / "comparison")],
         input=content.getvalue(),
         check=True,
     )
 
 
-if __name__ == "__main__":
-    PDF.mkdir(parents=True, exist_ok=True)
-    PREVIEW.mkdir(parents=True, exist_ok=True)
-    RASTER.mkdir(parents=True, exist_ok=True)
+def build_prints(palette, *, out_dir=OUT, studio_dir=STUDIO, include_300dpi=True):
+    (out_dir / "pdf").mkdir(parents=True, exist_ok=True)
+    (out_dir / "previews").mkdir(parents=True, exist_ok=True)
+    if include_300dpi:
+        (out_dir / "png-300dpi").mkdir(parents=True, exist_ok=True)
+    _require_pdftocairo()
     register_fonts()
-    comparison()
-    css()
-    for stem, title, draw in POSTERS:
-        export(stem, title, [draw])
-    export("03-css-light", "los-angeles.css | 75 colors | Light", [atlas_light])
-    export("03-css-variables", "los-angeles.css | 75 CSS variables", [atlas_variables])
-    web_files()
+
+    resolutions = (72, 300) if include_300dpi else (72,)
+    raster_jobs = []
+    if include_300dpi:
+        comparison(palette, out_dir=out_dir)
+
+    all_posters = [
+        *POSTERS,
+        ("03-css-light", "los-angeles.css | 75 colors | Light", atlas_light),
+        ("03-css-variables", "los-angeles.css | 75 CSS variables", atlas_variables),
+    ]
+    for stem, title, draw in all_posters:
+        export(
+            stem,
+            title,
+            [lambda c, draw=draw: draw(c, palette)],
+            out_dir=out_dir,
+            raster_jobs=raster_jobs,
+            resolutions=resolutions,
+        )
     export(
         "postcard-fronts-6x4",
         "Postcards from Los Angeles | 6 x 4",
-        [front(i) for i in range(len(CARDS))],
-        (432, 288),
+        [front(palette, i) for i in range(len(CARDS))],
+        out_dir=out_dir,
+        size=(432, 288),
+        resolutions=(),
     )
+    build_web(palette, out_dir=out_dir, studio_dir=studio_dir)
+
+    if raster_jobs:
+        workers = min(len(raster_jobs), os.cpu_count() or 4)
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            list(pool.map(lambda cmd: run(cmd, check=True), raster_jobs))
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Build hues.la website, CSS package, and print posters.",
+    )
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--web",
+        action="store_true",
+        help="rebuild website and npm package only (no ReportLab, fonts, or Poppler needed)",
+    )
+    mode.add_argument(
+        "--previews",
+        action="store_true",
+        help="build PDFs, 72-DPI previews, and web files (skip 300-DPI PNGs and comparison)",
+    )
+    mode.add_argument(
+        "--all",
+        action="store_true",
+        help="build everything including 300-DPI PNGs and wall comparison (default)",
+    )
+    parser.add_argument("--csv", type=Path, default=CSV_PATH, help="input palette CSV (default: studio/colors.csv)")
+    parser.add_argument("--out", type=Path, default=OUT, help="output directory (default: output)")
+    args = parser.parse_args(argv)
+
+    palette = load_palette(args.csv)
+    if args.web:
+        build_web(palette, out_dir=args.out)
+    else:
+        build_prints(palette, out_dir=args.out, include_300dpi=not args.previews)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (FileNotFoundError, RuntimeError, ValueError, KeyError) as exc:
+        sys.exit(f"Error: {exc}")

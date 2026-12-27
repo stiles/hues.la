@@ -1,0 +1,14 @@
+[project]
+name = "la-color"
+version = "0.1.0"
+description = "hues.la — A field guide to Los Angeles in 75 colors."
+requires-python = ">=3.11"
+dependencies = [
+    "pypdf>=7,<8",
+    "reportlab>=5,<6",
+]
+
+[dependency-groups]
+dev = [
+    "playwright>=1.50,<2",
+]
