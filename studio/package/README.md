@@ -27,6 +27,6 @@ a {
 }
 ```
 
-The stylesheet defines all 75 properties on `:root`. Check for existing names such as `--sunshine` in your project. The file `los-angeles-css/colors.json` contains the display name, variable, hex and group for each color in poster order.
+The stylesheet defines all 75 properties on `:root`. Check for existing names such as `--golden-hour` in your project. The file `los-angeles-css/colors.json` contains the display name, variable, hex and group for each color in poster order.
 
 This is a private, local preview. The package name is provisional.

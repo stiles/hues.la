@@ -9,7 +9,8 @@ Publish the free [website](output/site/index.html) at `hues.la`, with all 75 col
 ## Launch checklist
 
 - [x] Put the project under version control.
-- [ ] Apply the palette changes below, then show the palette to a few people who live in Los Angeles and finalize the colors before launch.
+- [x] Apply the nine palette changes below.
+- [ ] Show the [updated palette](output/previews/03-css-light.png) to a few people who live in Los Angeles and finalize the colors before launch.
 - [ ] Save the final CSS variable names and display order in [colors.csv](studio/colors.csv). After launch, keep published variable names and colors unchanged.
 - [ ] Show the readable name, CSS variable and hex code for each color on the website.
 - [ ] Add the illustrated stamps to the website’s postcards. Give each postcard a link and a social preview image showing its stamp, title and five colors.
@@ -21,9 +22,9 @@ Publish the free [website](output/site/index.html) at `hues.la`, with all 75 col
 
 ## Palette changes
 
-Keep 75 colors, with 25 in each collection. Make the following eight changes before the first release and leave the other 67 colors unchanged.
+The palette still has 75 colors, with 25 in each collection. Nine names and five hex values changed. The other 66 colors are unchanged.
 
-| Current color | New color | Reason |
+| Original color | New color | Reason |
 | --- | --- | --- |
 | Mariachi Plaza `#F5C542` | Backyard Swimming Pool `#36C5C5` | Mariachi Plaza is nearly identical to Golden Hour. The palette needs a bright turquoise. |
 | Little Ethiopia `#D9482F` | Little Ethiopia Coffee `#6B422B` | Little Ethiopia is nearly identical to Paco’s Tacos. Coffee brown adds a color the palette lacks. |
@@ -33,23 +34,24 @@ Keep 75 colors, with 25 in each collection. Make the following eight changes bef
 | Thai Town `#F5822A` | Thai Tea `#F5822A` | Thai tea explains the orange. |
 | Catalina Island `#0B4A61` | Catalina at Dusk `#0B4A61` | Dusk explains the dark blue water. |
 | Sunshine `#EDB718` | Long Beach Queen Mary `#9E4B32` | Replaces a generic name in a crowded range of yellows with the red-brown of the Long Beach ship’s funnels. |
+| Al Pastor Trompo `#E3875A` | Trompo al Pastor `#E3875A` | Puts the trompo first, as in Spanish. |
 
-- [ ] Apply these changes to `studio/colors.csv` and update every reference to the old names in `studio/print.py`, including display order, postcards and the sunset illustration. Update the collision example `--sunshine` in `studio/package/README.md`.
-- [ ] Review the Golden Hour order after adding Pasadena Rose Float and Little Ethiopia Coffee. Keep the rest of its progression from blue mountains through purple, pink, orange and yellow to the ocean wherever the new colors allow.
-- [ ] Review “A pink box of conchas,” which currently uses Sunshine as its fifth color. Choose a color that fits the postcard if the Queen Mary red-brown doesn’t.
-- [ ] Keep the current red `#D9482F` for the heading accent and selected tab underline. Define it separately from Little Ethiopia on the website and in the light poster. Use it for large text and decoration; smaller text needs a darker color.
+- [x] Update the palette, geocoder, print layouts, postcards and CSS examples. The spectrum poster uses Leimert Park in the yellow column and Golden Hour at the top of the sun.
+- [x] Review Golden Hour. Pasadena Rose Float sits next to Pink Conchas. Little Ethiopia Coffee starts the row of warm oranges.
+- [x] Pair the sweet bread in “A pink box of conchas” with Little Ethiopia Coffee as the fifth color.
+- [x] Keep `#D9482F` as a separate accent for the website heading, selected tab underline and light poster heading. Reserve it for large text and decoration.
 
 Keep Paco’s Tacos unchanged because it comes from the original family print. Keep Hollywood Sign and June Gloom as two intentionally pale colors. Keep the other landscape colors that depict dusk or night, including Mount Baldy, Palos Verdes, Venice Beach and Sixth Street Bridge.
 
 ## Accessibility and print checks
 
-- [ ] Fix the copy icon colors in `studio/site.html`. The `contrast()` function currently uses a weighted average of RGB values. Calculate the WCAG contrast ratios for dark and white icons and choose the higher one. Seven swatches currently have white icons below 3:1: LAX Pylons, Thai Tea (currently Thai Town), Last Light Over San Pedro, Randy’s Donuts, Downtown Skyline, Guava Paleta and Metro K Line.
+- [x] Choose the dark or white copy icon with the higher WCAG contrast ratio. The lowest ratio across all 75 swatches is 4.35:1 on Cabrillo Beach.
 - [ ] Add a slightly stronger outline to pale swatches on the website and poster. The website’s current outline is only 4% black. Check Headlights on the 101, Hollywood Sign and June Gloom.
 - [ ] Use dark lettering on the Angels Flight postcard stamp. Slightly enlarge the “LOS ANGELES” lettering on all stamps, which is about 5.3 pt on the 6 × 4-inch cards. Also check stamp contrast on Cabrillo Beach and Brake Lights on the 405.
 - [ ] Make one test print. Check the smallest labels, especially `--last-light-over-san-pedro` (about 11 pt at full size), the gray hex codes and the pale swatches.
 - [ ] On the same print, check the new colors and the remaining close pairs: Catalina at Dusk and Port of LA, and Piñata District and Olvera Street.
 - [ ] Check mobile postcard labels, which are currently 11 px, and increase their size if they’re hard to read.
-- [ ] Add a short usage note asking people to check text contrast before using these colors on their own sites. Only 25 of the current 75 colors reach 4.5:1 as text on the paper background. Recommend labels or patterns when using the palette for charts, maps or status indicators, because some colors look alike to people with color vision deficiencies.
+- [ ] Add a short usage note asking people to check text contrast before using these colors on their own sites. Only 26 of the current 75 colors reach 4.5:1 as text on the paper background. Recommend labels or patterns when using the palette for charts, maps or status indicators, because some colors look alike to people with color vision deficiencies.
 - [ ] Add a sentence to the usage guide saying that the palette is a personal interpretation of Los Angeles and that team and business names don’t imply endorsement.
 
 ## Details to preserve

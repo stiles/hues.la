@@ -35,6 +35,7 @@ RASTER = OUT / "png-300dpi"
 W, H = 20 * 72, 30 * 72
 WHITE, INK = "#FFFFFF", "#191C1B"
 PAPER = "#FAF8F3"
+ACCENT = "#D9482F"
 with (ROOT / "studio/colors.csv").open(encoding="utf-8") as raw:
     ROWS = list(csv.DictReader(raw))
 COLORS = {entry["name"]: entry["hex"] for entry in ROWS}
@@ -42,7 +43,7 @@ GROUPS = {
     key: [r["name"] for r in ROWS if r["palette"] == key] for key in ("Daytime", "Golden Hour", "After Dark")
 }
 
-# Sequence by hue within each edition. Keep the CSV in the order of the original prints.
+# Golden Hour follows the sunset sequence in the CSV.
 GROUPS["Daytime"] = [
     "Hollywood Sign",
     "June Gloom",
@@ -53,10 +54,10 @@ GROUPS["Daytime"] = [
     "Randy’s Donuts",
     "Taco Truck",
     "Leimert Park",
-    "Sunshine",
     "Boyle Heights",
+    "Long Beach Queen Mary",
     "Paco’s Tacos",
-    "Chinatown",
+    "Chinatown Central Plaza",
     "Piñata District",
     "Crenshaw Boulevard",
     "Palm Trees",
@@ -74,22 +75,22 @@ GROUPS["After Dark"] = [
     "Griffith Observatory",
     "Headlights on the 101",
     "In-N-Out Neon",
-    "Mariachi Plaza",
     "Sodium Streetlights",
-    "Al Pastor Trompo",
+    "Trompo al Pastor",
     "Bacon-Wrapped Hot Dogs",
     "Last Light Over San Pedro",
     "Little Tokyo Lanterns",
     "Brake Lights on the 405",
+    "Metro K Line",
     "Coyote Eyes",
     "Elysian Park",
     "Palm Silhouettes",
     "The Wiltern",
     "Koreatown Neon",
-    "Metro K Line",
     "Lakers Purple",
     "Dodger Blue",
     "LAX Pylons",
+    "Backyard Swimming Pool",
     "Port of LA",
     "Helicopter Spotlight",
     "City Hall",
@@ -226,7 +227,7 @@ FIELD = [
     ["Union Station", "The Valley", "Pink Conchas", "June Gloom", "Salt Air"],
     ["Elote Cart", "Fruit Cart Mango", "Guava Paleta", "San Pedro", "Lifeguard Towers"],
     ["Golden Hour", "California Poppies", "Piñata District", "Downtown Skyline", "Cabrillo Beach"],
-    ["Sunshine", "Thai Town", "Bougainvillea", "Koreatown", "Watts Towers"],
+    ["Leimert Park", "Thai Tea", "Bougainvillea", "Koreatown", "Watts Towers"],
     ["Taco Truck", "Angels Flight", "Crenshaw Boulevard", "Dodger Stadium", "Echo Park Lake"],
     ["Randy’s Donuts", "Paco’s Tacos", "Lakers Purple", "Mount Baldy", "Palos Verdes"],
 ]
@@ -255,7 +256,7 @@ def field(c):
         [
             COLORS[n]
             for n in (
-                "Sunshine",
+                "Golden Hour",
                 "Fruit Cart Mango",
                 "Angels Flight",
                 "Paco’s Tacos",
@@ -342,7 +343,7 @@ def strips(c):
 def atlas(c, *, light=False, variables=False):
     if light:
         bg, fg, muted, rule = PAPER, INK, "#525961", "#A6A8A7"
-        accent = COLORS["Little Ethiopia"]
+        accent = ACCENT
     else:
         bg, fg, muted, rule = "#11151B", "#FBF8EF", "#C0C6CB", "#6E757B"
         accent = COLORS["Last Light Over San Pedro"]
@@ -429,7 +430,7 @@ CARDS = [
         "A pink box of conchas",
         "concha",
         "Bougainvillea",
-        ["June Gloom", "Union Station", "Olvera Street", "Pink Conchas", "Sunshine"],
+        ["June Gloom", "Union Station", "Olvera Street", "Pink Conchas", "Little Ethiopia Coffee"],
     ),
     (
         "Swan boats for two",
@@ -459,7 +460,7 @@ CARDS = [
         "After the encore",
         "wiltern",
         "Koreatown",
-        ["Koreatown", "The Wiltern", "Koreatown Neon", "Taco Truck", "Al Pastor Trompo"],
+        ["Koreatown", "The Wiltern", "Koreatown Neon", "Taco Truck", "Trompo al Pastor"],
     ),
     (
         "“I’m five minutes away”",
