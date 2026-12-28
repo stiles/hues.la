@@ -53,7 +53,7 @@ QUERIES = {
     "Golden Hour": None,
     "Griffith Observatory": "Griffith Observatory, Los Angeles, CA, USA",
     "Griffith Park": "Griffith Park, Los Angeles, CA, USA",
-    "Guava Paleta": None,
+    "Guava Paleta": "Mateo's Ice Cream & Fruit Bars, S Sepulveda Blvd, Culver City, CA, USA",
     "Hollywood Sign": "Hollywood Sign, Los Angeles, CA, USA",
     "In-N-Out Neon": None,
     "Jacaranda": None,
