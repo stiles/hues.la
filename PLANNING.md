@@ -4,7 +4,7 @@
 
 This started with a daughter making an [8 × 10 Christmas print](posters/07-chips-daytime-print-8x10.png) for her mom. The delight was in the names. Paco’s Tacos, the 405 and a particular shade of gray sky all belonged on the same wall.
 
-Publish the free [website](output/site/index.html) at `hues.la`, with all 75 colors, eight postcards and printable downloads. Use `hues.la` as the brand and site masthead, and keep `los-angeles.css` as the downloadable stylesheet, package and CSS-variables poster title.
+Publish the free [website](output/site/index.html) at `hues.la`, with all 75 colors, eight palettes and printable downloads. Use `hues.la` as the brand and site masthead, and keep `los-angeles.css` as the downloadable stylesheet, package and CSS-variables poster title.
 
 ## Launch checklist
 
@@ -12,17 +12,17 @@ Publish the free [website](output/site/index.html) at `hues.la`, with all 75 col
 
 Decisions and reviews, roughly in order:
 
-- [ ] Show the [updated palette](output/previews/03-css-light.png) to a few people who live in Los Angeles and finalize the colors before launch. These pairs are the closest by CIEDE2000 distance, where lower is closer: Hollywood Sign and June Gloom (2.1), Leimert Park and Lakers Gold (2.2), Piñata District and Olvera Street (2.3), Catalina at Dusk and Port of LA (2.5), Taco Truck and Fruit Cart Mango (3.1), Paco’s Tacos and 405 Brake Lights (3.4), Boyle Heights and Angels Flight (3.4).
-- [ ] Confirm the purpose of the postcards. The draft treats them as small LA stories to send to someone, with the CSS as an extra. Each now has a one- or two-line note on the website. The printed fronts leave the note off so people can write their own on the back.
-- [ ] Edit the eight postcard notes in `CARDS` in [web.py](studio/web.py). They are first drafts.
+- [ ] Show the [updated palette](output/previews/03-css-light.png) to a few people who live in Los Angeles and finalize the colors before launch. These pairs are the closest by CIEDE2000 distance, where lower is closer: Hollywood Sign and June Gloom (2.1), Piñata District and Olvera Street (2.3), Paco’s Tacos and 405 Brake Lights (3.4), Boyle Heights and Angels Flight (3.4), June Gloom and City Hall (3.5), Baldwin Hills and Elysian Park (3.6).
+- [x] Confirm the purpose of the postcards. On the website they are now Palettes: eight sets of five colors, based on scenes Angelenos know, for people to use in their own projects. The printed postcards use the same titles, colors and stamps but leave off the text so people can write their own on the back.
+- [x] Replace the first-person postcard notes in `CARDS` in [web.py](studio/web.py) with lines about each scene and its colors.
 - [x] Edit the [About page](studio/site/about.html). It’s a first draft in your voice, including the line that says you chose the colors “by eye and by memory.” Confirm the family is comfortable with how it mentions the gift. It uses no names or photos.
 - [x] Confirm the reuse terms on the About page. The CSS and data are MIT. The draft says prints are free for personal, classroom and office use and gifts, and asks people to check with you before selling them. The repository’s MIT license covers the code that generates the prints, so decide whether to state separate terms for the artwork.
 - [ ] Make one test print and do the print checks below.
 - [x] Add analytics. Google Tag Manager container `GTM-P2KB2Q62` loads Google Analytics on every page through [layout.html](studio/site/layout.html). It runs only on `hues.la` and `www.hues.la`, so previews aren’t counted. Consent mode turns off its cookies in the EU, EEA, UK and Switzerland.
 - [x] Review the draft privacy note on the [About page](studio/site/about.html).
 - [ ] Choose a static host and deploy only `output/site/`. Run the full print build first so the PDFs and social images are included. Check the preview, including that unknown addresses show `404.html`, then connect `hues.la`, which is registered through Namecheap. Preserve existing DNS records that the site doesn’t need to change.
-- [ ] After deploying, test a postcard link in Messages and a social preview checker. Try the site on a real phone, including the share sheet.
-- [ ] After launch, keep published variable names, colors and postcard links unchanged.
+- [ ] After deploying, test a palette link in Messages and a social preview checker. Try the site on a real phone, including the share sheet.
+- [ ] After launch, keep published variable names, colors and palette links unchanged.
 
 ### Done
 
@@ -31,7 +31,7 @@ Decisions and reviews, roughly in order:
 - [x] Read CSS variable names and display order from [colors.csv](studio/colors.csv) across the site, package, posters and location data.
 - [x] Use the pixel sunset on the main site and shorten labels that wrap.
 - [x] Show the readable name, CSS variable and hex code for each color on the website.
-- [x] Add the illustrated stamps to the website’s postcards. Each postcard has its own page, a share link and a social preview image with its stamp, title and five colors.
+- [x] Add the illustrated stamps to the website’s palettes. Each palette has its own page, a share link and a social preview image with its stamp, title and five colors.
 - [x] Add a [Prints page](output/site/prints/index.html) with previews of the poster, 8 × 10 prints, postcard sheet and 6 × 4-inch postcards. Add a small `hues.la` credit to each print.
 - [x] Make 8 × 10 prints. All 75 colors would be too small to read at that size, so there are three prints with 25 colors each, like the original gift.
 - [x] Fact-check the color descriptions and show them on the website. Clicking a color’s name opens its description, and search covers the descriptions too. An AI fact check with web search supported 74 of the 75. Guava Paleta names Mateo’s on Sepulveda Boulevard, which Matt confirmed in person.
@@ -54,11 +54,17 @@ The [full palette](output/previews/03-css-light.png) keeps 25 colors per collect
 | Spanish Revival         | Spanish clay     | `#B65D3D` |
 | South Seas              | Vintage teal     | `#5E776D` |
 | Bradbury Building       | Antique bronze   | `#796044` |
+| Getty Center            | Travertine       | `#CDB994` |
+| USS Iowa                | Navy gray        | `#6F787F` |
+| Vincent Thomas          | Bridge green     | `#3AA37A` |
+| Freeway Signs           | Sign green       | `#006B54` |
+| The Wiltern             | Blue-green       | `#2FA39A` |
 
 - **Daytime** adds Spanish Revival and MacArthur Park. Mexican Fan Palm replaces Palm Trees. Keep San Pedro’s pale blue and drop Last Light Over San Pedro.
 - **Golden Hour** adds East LA Mural, Tehrangeles Saffron and Santa Monica Pier. Jacaranda replaces Jacaranda Season. Valley Crape Myrtle combines The Valley with the pink from Bougainvillea. Elote Cart, Cabrillo Beach and Thai Tea (formerly Thai Town) leave this draft.
-- **After Dark** adds Mooncake (Monterey Park), Sepulveda Pass and South Seas, the [Reseda apartments](https://www.discoverlosangeles.com/things-to-do/south-seas-apartments). Koreatown moves here in gochujang red `#B43B43`. It’s the only Koreatown swatch. The Wiltern remains the stamp on “After the encore.” Palm Silhouettes and Koreatown Neon leave the palette.
+- **After Dark** adds Mooncake (Monterey Park), Sepulveda Pass and South Seas, the [Reseda apartments](https://www.discoverlosangeles.com/things-to-do/south-seas-apartments). Koreatown moves here in gochujang red `#B43B43`. The Wiltern is the stamp on “Koreatown, bumper to bumper.” Palm Silhouettes and Koreatown Neon leave the palette.
 - **Bradbury Building** replaces Dodger Blue in After Dark. Dodger Stadium stays in Daytime with the official Dodger blue, `#005A9C`.
+- **Palette scenes** brought in five colors. In Golden Hour, Getty Center, USS Iowa and Vincent Thomas replace Lakers Gold, Catalina at Dusk and Fruit Cart Mango. In After Dark, Freeway Signs and The Wiltern replace Marine Layer and Bacon Dogs. The new hex codes are estimates, not official paint colors. The Port of LA describes the bridge towers as dark green, but photos range from dark to minty.
 - **LAPD Helicopter** replaces Helicopter Spotlight. The blue-black `#151B22` draws on the [black-and-white paint scheme](https://www.lapdonline.org/newsroom/helicopters-become-black-and-whites-in-the-sky/) and closes the final row of After Dark. These are personal color choices.
 
 ### Website and labels
@@ -94,16 +100,16 @@ Keep Paco’s Tacos unchanged because it comes from the original family print. K
 - [x] Add a stronger outline to the nine palest swatches on the website and prints, including 101 Headlights, Hollywood Sign and June Gloom.
 - [x] Use dark lettering on the Angels Flight stamp and enlarge “LOS ANGELES” on all stamps from about 5.3 to 6 pt on the 6 × 4-inch cards. Every stamp has at least 4.5:1 contrast, which a test now checks.
 - [x] Increase mobile postcard labels from 11 to 12 px (11 px on the narrowest phones).
-- [x] Add notes to the usage guide about text contrast, color vision deficiencies, personal interpretation and endorsement. The build counts how many colors reach 4.5:1 on the paper background, currently 29.
+- [x] Add notes to the usage guide about text contrast, color vision deficiencies, personal interpretation and endorsement. The build counts how many colors reach 4.5:1 on the paper background, currently 30.
 - [ ] Make one test print. Check the smallest labels, especially `--griffith-observatory` (about 13.5 pt at full size), the gray hex codes, the pale swatches, the 6.6 pt hex codes on the 8 × 10 prints and the stamp lettering on the postcards.
-- [ ] On the same print, compare East LA Mural with Queen Mary, Catalina at Dusk with Port of LA, Piñata District with Olvera Street, and the other close pairs in the checklist above. Mooncake and Little Ethiopia Coffee are far enough apart (16.3) that they should be fine.
+- [ ] On the same print, compare East LA Mural with Queen Mary, Freeway Signs with Sawtelle, Piñata District with Olvera Street, and the other close pairs in the checklist above. Mooncake and Little Ethiopia Coffee are far enough apart (16.3) that they should be fine.
 
 ## Details to preserve
 
 - Keep the warm paper background, swatches and three collections: Daytime, Golden Hour and After Dark.
 - Keep names and hex codes outside the swatches on the website and the main poster.
 - Search, copying and CSS downloads already work. Keep the main download at `/los-angeles.css`.
-- Keep all three red stops in the “I’m five minutes away” postcard and its CSS gradient.
+- Keep the five colors in each palette distinct and tied to the scene. In every set, the closest pair is at least 11 apart by CIEDE2000. In a simulation of red-green color blindness, every set stays at about 9 or higher except “I’m 20 minutes out” (6.8, The 405 and Freeway Signs).
 - Publish the unprefixed stylesheet from [output/site/los-angeles.css](output/site/los-angeles.css).
 - Keep the original family gift and [other design studies](output/comparison.png) in the studio archive unless the family wants to publish them. Agree on family credit before adding names or photos.
 - If the number of colors changes, update the counts in the site, package and prints, and check the poster layout.
@@ -112,7 +118,7 @@ Keep Paco’s Tacos unchanged because it comes from the original family print. K
 
 Edit [colors.csv](studio/colors.csv) to set each color’s collection, display name, CSS variable and hex value. Move whole rows to change the order. Keep each collection in one block of 25. A spelling change in `name` leaves `variable` alone. Use the optional `full_name` column for the longer name shown on hover and matched by search.
 
-[web.py](studio/web.py) defines the postcards and the Prints page. It and [print.py](studio/print.py) select colors by display name for the eight postcards and smaller design studies. If a name changes, check those references, the sunset colors in [sunset.py](studio/sunset.py), the `{{Color Name}}` placeholders in [the site templates](studio/site/) and the [package guide](studio/package/README.md), and the query in [geocode.py](studio/geocode.py).
+[web.py](studio/web.py) defines the palettes, which are also the printed postcards, and the Prints page. It and [print.py](studio/print.py) select colors by display name for the eight palettes and smaller design studies. If a name changes, check those references, the sunset colors in [sunset.py](studio/sunset.py), the `{{Color Name}}` placeholders in [the site templates](studio/site/) and the [package guide](studio/package/README.md), and the query in [geocode.py](studio/geocode.py).
 
 Use Python 3.11+ with the dependencies in [pyproject.toml](pyproject.toml) (`reportlab` and `pypdf`). Print rendering also needs macOS system fonts, JetBrains Mono Regular and Medium, and Poppler's `pdftocairo`. Rebuilding only the website (`--web`) uses the Python standard library alone.
 

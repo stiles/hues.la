@@ -28,20 +28,34 @@ def stamp(pen, motif, accent):
     for y in (5, 85):
         pen.line(5, y, 73, y, 0.7, ink)
     pen.label("LOS ANGELES", 39, 78.5, 8.4, ink, 0.45, 64)
-    if motif == "sailboat":
-        pen.circle(56, 22, 5, ink)
-        pen.shape(ink, (38, 12), (38, 49), (16, 49))
-        pen.shape(ink, (41, 21), (41, 49), (58, 49))
-        pen.shape(ink, (13, 52), (64, 52), (55, 60), (23, 60))
+    if motif == "battleship":
+        pen.line(38, 10, 38, 22, 1.4, ink)
+        pen.line(33, 14, 43, 14, 1.4, ink)
+        pen.rect(34, 20, 8, 28, ink)
+        pen.rect(28, 33, 19, 15, ink)
+        pen.rect(22, 29, 5, 19, ink)
+        for x in (31, 36.5, 42):
+            pen.rect(x, 37, 2.6, 2.6, accent)
+        # Two turrets forward and one aft, like the Iowa.
+        for x, y, muzzle in ((49, 40, 64), (57, 45, 71), (12, 44, 7)):
+            pen.rect(x, y, 8, 7, ink)
+            pen.line(x + 4, y + 2, muzzle, y - 1, 1.6, ink)
+        pen.shape(ink, (8, 50), (70, 50), (62, 60), (13, 60))
         for x in (14, 28, 42, 56):
-            pen.shape(ink, (x, 64), (x + 3, 66, x + 9, 61, x + 12, 64), stroke=1.4)
-    elif motif == "concha":
-        pen.circle(39, 39, 25, ink)
-        pen.shape(accent, (15.2, 18.7), (39.8, 32, 32.7, 48.9, 14, 65), stroke=2.3)
-        for dx in (-4, 7, 18):
-            pen.shape(accent, (14 + dx, 12), (57 + dx, 26, 51 + dx, 46, 29 + dx, 65), stroke=2.3)
-        pen.shape(accent, (16, 60), (25, 35, 44, 19, 62, 26), stroke=2.3)
-        pen.shape(accent, (28, 68), (40, 43, 49, 36, 66, 39), stroke=2.3)
+            pen.shape(ink, (x, 65), (x + 3, 67, x + 9, 62, x + 12, 65), stroke=1.4)
+    elif motif == "pass":
+        pen.shape(ink, (10, 66), (10, 36), (19, 33, 27, 44, 33, 66))
+        pen.shape(ink, (68, 66), (68, 30), (57, 28, 50, 42, 45, 66))
+        # The freeway climbs to the gap between the hills.
+        pen.shape(ink, (35.5, 66), (38.2, 45), (39.8, 45), (42.5, 66))
+        for y, h in ((49, 3), (55, 4), (62, 4)):
+            pen.rect(38.5, y, 1, h, accent)
+        pen.shape(ink, (28, 20), (28, 15, 40, 14, 42, 20), (42, 25, 30, 26, 28, 20))
+        pen.line(40, 19, 54, 17, 1.8, ink)
+        pen.line(54, 13, 54, 20, 1.4, ink)
+        pen.line(35, 16, 35, 12, 1.4, ink)
+        pen.line(23, 11.5, 47, 11.5, 1.4, ink)
+        pen.line(29, 28, 41, 28, 1.3, ink)
     elif motif == "swan":
         pen.shape(
             ink,
@@ -85,27 +99,18 @@ def stamp(pen, motif, accent):
             for dy in range(-15, 16, 5):
                 d = 9 + 0.021 * dy**2
                 pen.line(x(d - 2.5), 39 + dy + 0.2 * dy, x(d + 2.5), 39 + dy - 0.2 * dy, 1.3, accent)
-    elif motif == "dome":
-        for x, y, r in [(39, 40, 14), (19, 48, 7.5), (59, 48, 7.5)]:
-            pen.circle(x, y, r, ink)
-            pen.rect(x - r, y, r * 2, 59 - y, ink)
-            pen.line(x - r, y + 1, x + r, y + 1, 1.4, accent)
-        pen.rect(10, 59, 58, 2, ink)
-        pen.rect(15, 63, 48, 1.5, ink)
-        for x in (32, 39, 46):
-            pen.rect(x - 1.7, 46, 3.4, 13, accent)
-        for x, y in [(18, 23), (52, 16), (62, 29)]:
-            pen.shape(
-                ink,
-                (x - 4, y),
-                (x - 1, y - 1),
-                (x, y - 5),
-                (x + 1, y - 1),
-                (x + 4, y),
-                (x + 1, y + 1),
-                (x, y + 5),
-                (x - 1, y + 1),
-            )
+    elif motif == "funicular":
+        # A stepped car on the Bunker Hill grade.
+        pen.line(12, 66, 66, 39, 2.2, ink)
+        for i in range(8):
+            x = 15 + 6.4 * i
+            pen.line(x, 64.5 - 3.2 * i, x + 2, 68.5 - 3.2 * i, 1.5, ink)
+        pen.shape(ink, (18, 57.5), (18, 34), (58, 14), (58, 37.5))
+        for i in range(4):
+            x, y = 21.4 + 9.1 * i, 37 - 4.55 * i
+            pen.shape(accent, (x, y), (x + 6, y - 3), (x + 6, y + 5.5), (x, y + 8.5))
+        pen.line(20, 51.5, 56, 33.5, 1.2, accent)
+        pen.line(15.5, 34.2, 60.5, 11.7, 2, ink)
     elif motif == "wiltern":
         for i, h in enumerate([24, 34, 45, 52, 45, 34, 24]):
             x = 14.5 + 7 * i

@@ -133,8 +133,9 @@ class PaletteTest(unittest.TestCase):
         sitemap = (site / "sitemap.xml").read_text(encoding="utf-8")
         self.assertEqual(sitemap.count("<loc>"), 3 + len(web.CARDS))
         self.assertNotIn("404", sitemap)
-        traffic = (site / "postcards/im-five-minutes-away/index.html").read_text(encoding="utf-8")
-        self.assertEqual(traffic.count("var(--405-brake-lights) "), 3)
+        traffic = (site / "palettes/im-20-minutes-out/index.html").read_text(encoding="utf-8")
+        self.assertIn("--stripes: linear-gradient", traffic)
+        self.assertEqual(traffic.count('<span class="hex">'), 5)
 
     def test_geocoder_uses_csv_tokens_without_network(self):
         self.rows = [row for row in self.rows if geocode.QUERIES[row["name"]] is None][:2]
@@ -214,11 +215,12 @@ class PaletteTest(unittest.TestCase):
         self.assertEqual(len({card.slug for card in web.CARDS}), 8)
         for card in web.CARDS:
             self.assertRegex(card.slug, r"^[a-z0-9]+(-[a-z0-9]+)*$")
-            self.assertEqual(len(card.names), 5, card.title)
+            self.assertEqual(len(set(card.names)), 5, card.title)
             self.assertFalse({card.stamp, *card.names} - names, card.title)
             accent = pal.colors[card.stamp]
             self.assertGreaterEqual(palette.contrast(accent, stamps.stamp_ink(accent)), 4.5, card.title)
-        self.assertEqual(web.CARDS[-1].names.count(web.BRAKES), 3)
+            # Every motif draws something beyond the shared stamp frame.
+            self.assertGreater(len(stamps.stamp_svg(card.motif, accent)), len(stamps.stamp_svg(None, accent)), card.title)
         # Bright stamps get dark ink; dark stamps stay light.
         self.assertEqual(palette.type_color(pal.colors["Angels Flight"]), "#090B0C")
         self.assertEqual(palette.type_color(pal.colors["405 Brake Lights"]), "#090B0C")

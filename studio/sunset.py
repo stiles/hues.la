@@ -3,7 +3,7 @@
 from itertools import groupby
 
 BANDS = (
-    "Golden Hour", "Fruit Cart Mango", "Angels Flight", "Guava Paleta",
+    "Golden Hour", "California Poppies", "Angels Flight", "Guava Paleta",
     "Valley Crape Myrtle", "Sunset Boulevard", "San Gabriels",
     "Mount Baldy", "LAPD Helicopter",
 )

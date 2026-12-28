@@ -36,7 +36,7 @@ function contrast(hex) {
   return darkRatio > whiteRatio ? darkIcon : "#fff";
 }
 const chevron = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>';
-function postcardLabel(name) {
+function cardLabel(name) {
   // Keep compact three-word labels on at most two lines without forcing wide columns.
   const words = name.split(" ");
   if (words.length !== 3) return name;
@@ -46,7 +46,7 @@ function postcardLabel(name) {
   if (first.length <= last.length && middle !== "al" && pairLeft <= 12) {
     return first + "\u00a0" + middle + " " + last;
   }
-  if (pairRight <= 12) {
+  if (pairRight <= 10) {
     return first + " " + middle + "\u00a0" + last;
   }
   return name;
@@ -61,11 +61,12 @@ function chip(c) {
     b.title = label + " · Copy " + c.hex;
     b.setAttribute("aria-label", c.name + " · Copy " + c.hex);
     Object.assign(b.dataset, {copy:c.hex, label:c.hex, hex:c.hex});
-    b.innerHTML = '<span class="bar">' + icon + '</span><span class="meta"><span class="token"></span></span>';
+    b.innerHTML = '<span class="bar">' + icon + '</span><span class="meta"><span class="token"></span><span class="hex"></span></span>';
     b.firstChild.style.backgroundColor = "var(" + c.variable + ")";
     b.style.setProperty("--on", contrast(c.hex));
     // A soft hyphen keeps the longest word inside its column on phones.
-    b.querySelector(".token").textContent = postcardLabel(c.name).replace("Observatory","Observa\u00adtory");
+    b.querySelector(".token").textContent = cardLabel(c.name).replace("Observatory","Observa\u00adtory");
+    b.querySelector(".hex").textContent = c.hex;
     return b;
   }
   const el = document.createElement("div");
@@ -148,19 +149,19 @@ function colorSection(group, q) {
   section.querySelector(".swatches").append(...items.flatMap(c => withDescription(c, found(c))));
   return section;
 }
-function postcardSection(card, q) {
+function cardSection(card, q) {
   if (![card.title,card.note].some(v => fold(v).includes(q)) && !card.items.some(c => matches(c,q))) return null;
   const section = document.createElement("section");
   section.innerHTML = '<div class="card-head"><div><h2><a></a></h2><p class="note"></p></div>' + card.stamp + '</div><div class="swatches"></div>' +
-    '<div class="card-actions"><a class="copy-set">' + linkSm + '<span>Share link</span></a><button type="button" class="copy-set">' + iconSm + '<span>Copy CSS</span></button></div>';
-  const url = "postcards/" + card.slug + "/";
+    '<div class="card-actions"><button type="button" class="copy-set">' + iconSm + '<span>Copy CSS</span></button><a class="copy-set">' + linkSm + '<span>Share link</span></a></div>';
+  const url = "palettes/" + card.slug + "/";
   const title = section.querySelector("h2 a");
   title.href = url;
   title.textContent = card.title;
   if (card.title.startsWith("“")) title.parentElement.classList.add("quoted");
   section.querySelector(".note").textContent = card.note;
   section.querySelector(".swatches").append(...card.items.map(chip));
-  const [link, button] = section.querySelectorAll(".card-actions > *");
+  const [button, link] = section.querySelectorAll(".card-actions > *");
   link.href = url;
   link.dataset.share = card.title;
   link.setAttribute("aria-label","Share link to " + card.title);
@@ -180,34 +181,34 @@ function render() {
   const q = fold(search.value);
   gallery.classList.toggle("stories",story);
   intro.hidden = !story;
-  const sections = story ? stories.map(c => postcardSection(c,q)) : groups.map(g => colorSection(g,q));
+  const sections = story ? stories.map(c => cardSection(c,q)) : groups.map(g => colorSection(g,q));
   gallery.replaceChildren(...sections.filter(Boolean));
   if (!gallery.childElementCount) {
     gallery.innerHTML = '<p id="empty" role="status"><span>No matches. Try a place, a variable or a hex code.</span><button type="button" id="clear-search">Clear search</button></p>';
     document.querySelector("#clear-search").onclick = () => { search.value = ""; render(); search.focus(); };
   }
 }
-function show(postcards) {
-  story = postcards;
+function show(palettes) {
+  story = palettes;
   for (const tab of tabs) {
-    if ((tab.dataset.view === "postcards") === story) tab.setAttribute("aria-current","page");
+    if ((tab.dataset.view === "palettes") === story) tab.setAttribute("aria-current","page");
     else tab.removeAttribute("aria-current");
   }
   search.value = "";
-  search.placeholder = story ? "Find a card" : "Find a color";
+  search.placeholder = story ? "Find a palette" : "Find a color";
   render();
 }
-// The view lives in the address, so #postcards and #usage can be linked and Back works.
+// The view lives in the address, so #palettes and #usage can be linked and Back works.
 function route() {
   if (location.hash === "#usage") {
     if (!dialog.open) dialog.showModal();
     return;
   }
   dialog.close();
-  if (location.hash !== "#main" && (location.hash === "#postcards") !== story) show(!story);
+  if (location.hash !== "#main" && (location.hash === "#palettes") !== story) show(!story);
 }
 dialog.onclose = () => {
-  if (location.hash === "#usage") history.replaceState(null,"",story ? "#postcards" : "#colors");
+  if (location.hash === "#usage") history.replaceState(null,"",story ? "#palettes" : "#colors");
 };
 dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
 if (location.protocol === "file:") {
@@ -217,6 +218,6 @@ if (location.protocol === "file:") {
   for (const link of document.querySelectorAll('a[href="los-angeles.css"]')) link.href = cssUrl;
 }
 search.oninput = render;
-show(location.hash === "#postcards");
+show(location.hash === "#palettes");
 addEventListener("hashchange",route);
 route();

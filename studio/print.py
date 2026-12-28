@@ -208,7 +208,7 @@ def field(c, palette):
             colors[n]
             for n in (
                 "Golden Hour",
-                "Fruit Cart Mango",
+                "California Poppies",
                 "Angels Flight",
                 "Paco’s Tacos",
                 "Valley Crape Myrtle",
@@ -560,7 +560,7 @@ def social_card(card):
         for i, name in enumerate(card.names):
             swatch(c, 60 + i * (cell + gap), 320, cell, 206, palette.colors[name])
         label(c, "hues.la", 60, 585, "Bold", 30, INK, -0.8)
-        label(c, "Postcards from Los Angeles", w - 60, 585, "Grotesk", 24, "#525961", align="right")
+        label(c, "A palette from Los Angeles", w - 60, 585, "Grotesk", 24, "#525961", align="right")
 
     return draw
 

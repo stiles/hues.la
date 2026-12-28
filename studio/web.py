@@ -37,72 +37,71 @@ class Card(NamedTuple):
     note: str
 
 
-# Printed postcards use a 600 x 400 drawing scaled to either the wall sheet or 6 x 4 inches.
-BRAKES = "405 Brake Lights"
+# Eight mini palettes. Each is also a printed postcard, a 600 x 400 drawing scaled to either the wall sheet or 6 x 4 inches.
 CARDS = [
-    Card(
-        "sunday-in-san-pedro",
-        "Sunday in San Pedro",
-        "sailboat",
-        "Port of LA",
-        ["Marine Layer", "Port of LA", "San Pedro", "Guava Paleta", "Golden Hour"],
-        "The fog lifted around noon. We ate paletas by the water and watched a container ship take an hour to leave.",
-    ),
-    Card(
-        "a-pink-box-of-conchas",
-        "A pink box of conchas",
-        "concha",
-        "Valley Crape Myrtle",
-        ["June Gloom", "Union Station", "Olvera Street", "Pink Conchas", "Little Ethiopia Coffee"],
-        "I only went in for coffee. There were a dozen when I left the bakery.",
-    ),
-    Card(
-        "swan-boats-for-two",
-        "Swan boats for two",
-        "swan",
-        "Echo Park Lake",
-        ["Echo Park Lake", "Mexican Fan Palm", "Jacaranda", "Downtown Skyline", "Sodium Lights"],
-        "You pedaled, I steered. We went in a circle twice and called it a tour.",
-    ),
     Card(
         "just-one-more-wave",
         "Just one more wave",
         "tower",
-        "Angels Flight",
-        ["PCH", "Salt Air", "Lifeguard Towers", "Venice Beach", "Golden Hour"],
-        "That was the last one. OK, that was the last one. Start dinner without me.",
+        "Lifeguard Towers",
+        ["Dockweiler Beach", "Salt Air", "Golden Hour", "Lifeguard Towers", "Venice Beach"],
+        "Pale sand, blue lifeguard towers and surfers still out in Venice as the light goes gold.",
+    ),
+    Card(
+        "over-the-sepulveda-pass",
+        "Over the Sepulveda Pass",
+        "pass",
+        "Sepulveda Pass",
+        ["Sepulveda Pass", "Getty Center", "The 405", "Golden Hour", "LAPD Helicopter"],
+        "Olive scrub and pale Getty travertine above the gray 405, with the last gold light and a chopper over the Valley.",
+    ),
+    Card(
+        "im-20-minutes-out",
+        "“I’m 20 minutes out”",
+        "plane",
+        "405 Brake Lights",
+        ["The 405", "405 Brake Lights", "101 Headlights", "Freeway Signs", "LAX Pylons"],
+        "Gray pavement, brake lights, headlights and green signs all the way to LAX. Nobody is 20 minutes out.",
     ),
     Card(
         "nine-innings-in-july",
         "Nine innings in July",
         "baseball",
         "Dodger Stadium",
-        ["Elysian Park", "Dodger Stadium", "Golden Hour", "Downtown Skyline", "Bacon Dogs"],
-        "Half our row left in the seventh to beat the traffic. They heard the home run from the parking lot.",
+        ["Dodger Stadium", "Elysian Park", "Golden Hour", "Downtown Skyline", "City Hall"],
+        "Dodger blue, home whites and green hills beyond the outfield, just as the sun drops and the shade finally arrives.",
     ),
     Card(
-        "the-view-from-griffith",
-        "The view from Griffith",
-        "dome",
-        "Griffith Park",
-        ["Griffith Park", "Griffith Observatory", "LAPD Helicopter", "101 Headlights", "Coyote Eyes"],
-        "We could see all the way to the ocean. We could not see where we parked.",
+        "swan-boats-for-two",
+        "Swan boats for two",
+        "swan",
+        "Echo Park Lake",
+        ["Echo Park Lake", "Mexican Fan Palm", "Jacaranda", "Downtown Skyline", "June Gloom"],
+        "White swans on green water, with palms, jacarandas and the downtown skyline under a June sky.",
     ),
     Card(
-        "after-the-encore",
-        "After the encore",
+        "a-battleship-in-san-pedro",
+        "A battleship in San Pedro",
+        "battleship",
+        "Port of LA",
+        ["San Pedro", "USS Iowa", "Port of LA", "Vincent Thomas", "June Gloom"],
+        "The gray USS Iowa on a cloudy harbor morning, with deep blue water and the green Vincent Thomas Bridge.",
+    ),
+    Card(
+        "a-day-downtown",
+        "A day downtown",
+        "funicular",
+        "Angels Flight",
+        ["Angels Flight", "Bradbury Building", "Union Station", "Olvera Street", "Downtown Skyline"],
+        "The orange cars of Angels Flight, the bronze of the Bradbury, the cream tower of Union Station and pink paper banners on Olvera Street.",
+    ),
+    Card(
+        "koreatown-bumper-to-bumper",
+        "Koreatown, bumper to bumper",
         "wiltern",
         "Koreatown",
-        ["Koreatown", "Lakers Purple", "Metro K Line", "Taco Truck", "Trompo al Pastor"],
-        "My ears are still ringing. Two al pastor, please. Sorry, was I shouting?",
-    ),
-    Card(
-        "im-five-minutes-away",
-        "“I’m five minutes away”",
-        "plane",
-        "405 Brake Lights",
-        ["The 405", BRAKES, BRAKES, BRAKES, "LAX Pylons"],
-        "I’m just getting on the 405.",
+        ["Koreatown", "The Wiltern", "101 Headlights", "Sodium Lights", "LAPD Helicopter"],
+        "Red stews, the teal Wiltern and black-and-white signs in Hangul, lit by headlights and amber streetlights.",
     ),
 ]
 
@@ -187,13 +186,12 @@ def validate_card_references(palette):
         raise KeyError(f"Unknown color(s) referenced in CARDS: {', '.join(sorted(missing))}")
 
 
-def postcard_css(card, palette):
+def palette_css(card, palette):
     """The card's colors plus a striped background."""
     keys = [palette.variables[name] for name in card.names]
-    colors = [f"{palette.variables[name]}: {palette.colors[name]};" for name in dict.fromkeys(card.names)]
-    # The drive to LAX needs all three red lights, even though they share a variable.
+    colors = [f"{palette.variables[name]}: {palette.colors[name]};" for name in card.names]
     stops = ",\n    ".join(f"var({key}) {i * 20}% {(i + 1) * 20}%" for i, key in enumerate(keys))
-    colors.append(f"--postcard: linear-gradient(to right,\n    {stops}\n  );")
+    colors.append(f"--stripes: linear-gradient(to right,\n    {stops}\n  );")
     return ":root {\n  " + "\n  ".join(colors) + "\n}"
 
 
@@ -224,7 +222,7 @@ class Site:
         nav = []
         for label, href, view in (
             ("All colors", "#colors", "colors"),
-            ("Postcards", "#postcards", "postcards"),
+            ("Palettes", "#palettes", "palettes"),
             ("Prints", "prints/", None),
             ("About", "about/", None),
         ):
@@ -283,7 +281,7 @@ def prints_page():
     )
 
 
-def postcard_page(index, palette):
+def card_page(index, palette):
     card = CARDS[index]
     icon = (
         '<svg width="{0}" height="{0}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" '
@@ -305,24 +303,24 @@ def postcard_page(index, palette):
             f'<button type="button" class="chip{" pale" if is_pale(color) else ""}" style="--on:{on}" '
             f'data-copy="{color}" data-label="{color}" data-hex="{color}" aria-label="{escape(name)} · Copy {color}">'
             f'<span class="bar" style="background-color:{color}">{icon.format(18, copy_path)}</span>'
-            f'<span class="meta"><span class="token">{escape(name).replace("Observatory", "Observa&shy;tory")}</span></span></button>'
+            f'<span class="meta"><span class="token">{escape(name).replace("Observatory", "Observa&shy;tory")}</span><span class="hex">{color}</span></span></button>'
         )
     previous, following = CARDS[index - 1], CARDS[(index + 1) % len(CARDS)]
     title = escape(card.title)
-    return f'''<div class="stories postcard-page">
+    return f'''<div class="stories palette-page">
   <section>
     <div class="card-head"><div><h1>{title}</h1><p class="note">{escape(card.note)}</p></div>{stamp_svg(card.motif, palette.colors[card.stamp])}</div>
     <div class="swatches">{"".join(chips)}</div>
     <div class="card-actions">
+      <button type="button" class="copy-set" data-copy="{escape(palette_css(card, palette))}" data-label="{title} CSS">{icon.format(15, copy_path)}<span>Copy CSS</span></button>
       <a class="copy-set" href="./" data-share="{title}">{icon.format(15, link_path)}<span>Share link</span></a>
-      <button type="button" class="copy-set" data-copy="{escape(postcard_css(card, palette))}" data-label="{title} CSS">{icon.format(15, copy_path)}<span>Copy CSS</span></button>
     </div>
   </section>
-  <nav class="pager" aria-label="Postcards">
+  <nav class="pager" aria-label="Palettes">
     <a href="../{previous.slug}/">← {escape(previous.title)}</a>
     <a href="../{following.slug}/">{escape(following.title)} →</a>
   </nav>
-  <p class="postcard-more">One of <a href="../../#postcards">eight postcards</a> from <a href="../../#colors">hues.la</a>. You can also <a href="../../prints/">print it</a> and mail it.</p>
+  <p class="palette-more">One of <a href="../../#palettes">eight palettes</a> from <a href="../../#colors">hues.la</a>. Each one also comes as <a href="../../prints/">a postcard to print</a>.</p>
 </div>
 '''
 
@@ -380,7 +378,7 @@ def build_web(palette=None, *, out_dir=OUT, studio_dir=STUDIO, csv_path=CSV_PATH
             "note": card.note,
             "names": card.names,
             "stamp": stamp_svg(card.motif, palette.colors[card.stamp]),
-            "css": postcard_css(card, palette),
+            "css": palette_css(card, palette),
         }
         for card in CARDS
     ]
@@ -392,19 +390,19 @@ def build_web(palette=None, *, out_dir=OUT, studio_dir=STUDIO, csv_path=CSV_PATH
     pages.page(
         "",
         "hues.la · A field guide to Los Angeles in 75 colors",
-        "Los Angeles in 75 colors, from June Gloom to 405 Brake Lights. Copy hex codes and CSS variables, send a postcard or print a poster.",
+        "Los Angeles in 75 colors, from June Gloom to 405 Brake Lights. Copy hex codes and CSS variables, borrow a five-color palette or print a poster.",
         pages.template("home.html"),
         scripts=(copy_js, pages.template("home.js", PALETTE_DATA=data)),
         tools=pages.template("home-tools.html"),
     )
     for i, card in enumerate(CARDS):
         pages.page(
-            f"postcards/{card.slug}/",
+            f"palettes/{card.slug}/",
             f"{card.title} · hues.la",
             card.note,
-            postcard_page(i, palette),
+            card_page(i, palette),
             image=card.slug,
-            image_alt=f"Postcard titled {card.title}, with an illustrated stamp and five colors: {', '.join(card.names)}",
+            image_alt=f"{card.title}, a palette with an illustrated stamp and five colors: {', '.join(card.names)}",
             scripts=(copy_js,),
         )
     pages.page(
@@ -421,7 +419,7 @@ def build_web(palette=None, *, out_dir=OUT, studio_dir=STUDIO, csv_path=CSV_PATH
     )
     pages.page("404.html", "Page not found · hues.la", "There’s no page at this address.", pages.template("404.html"), noindex=True)
 
-    paths = ["", *(f"postcards/{card.slug}/" for card in CARDS), "prints/", "about/"]
+    paths = ["", *(f"palettes/{card.slug}/" for card in CARDS), "prints/", "about/"]
     urls = "".join(f"  <url><loc>{SITE_URL}{path}</loc></url>\n" for path in paths)
     (site / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'

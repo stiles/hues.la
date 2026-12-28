@@ -94,7 +94,8 @@ a.copy-set { text-decoration:none }
 .stories .swatches { --gap:8px; --ratio:.82; column-gap:var(--gap); grid-template-columns:repeat(5,minmax(0,1fr)); container-type:inline-size }
 .stories .bar { aspect-ratio:auto; height:calc((100cqw - 4 * var(--gap)) / 5 / var(--ratio)) }
 .stories .meta { font:500 13.5px/1.22 'Helvetica Neue',Helvetica,Arial,sans-serif; letter-spacing:-.012em; text-wrap:balance; overflow-wrap:break-word }
-.stories .hex { display:none }
+.stories .meta { flex-direction:column; justify-content:flex-start; gap:3px }
+.stories .hex { font:12px/1.3 var(--mono); letter-spacing:-.04em; overflow-wrap:normal }
 #empty { padding:28px 0 44px; line-height:1.5; font-size:18px; color:var(--muted); display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 16px }
 #empty button { color:var(--ink); font-size:15px; font-weight:500; text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--rule); transition:color .15s ease, text-decoration-color .15s ease }
 #empty button:hover { color:var({{Echo Park Lake}}); text-decoration-color:currentColor }
@@ -161,16 +162,16 @@ header.compact { padding-bottom:clamp(16px,2vw,24px) }
 .print p { margin-top:6px; font-size:15.5px; line-height:1.5; color:var(--muted) }
 .print .get { align-self:flex-start; margin-top:12px; min-height:40px; display:inline-flex; align-items:center; font-weight:500; text-decoration-thickness:1px }
 .print .get:hover { color:var({{Echo Park Lake}}) }
-.postcard-page { max-width:860px; margin-inline:auto }
-.postcard-page section { padding:clamp(18px,4vw,48px) }
-.postcard-page h1 { margin:0; font:bold clamp(30px,5.4vw,58px)/1.08 'Bodoni 72',Georgia,serif; letter-spacing:-.01em; word-spacing:.055em }
-.postcard-page .note { font-size:clamp(16px,1.9vw,20px) }
-.postcard-page .stamp { width:clamp(76px,13vw,120px) }
+.palette-page { max-width:860px; margin-inline:auto }
+.palette-page section { padding:clamp(18px,4vw,48px) }
+.palette-page h1 { margin:0; font:bold clamp(30px,5.4vw,58px)/1.08 'Bodoni 72',Georgia,serif; letter-spacing:-.01em; word-spacing:.055em }
+.palette-page .note { font-size:clamp(16px,1.9vw,20px) }
+.palette-page .stamp { width:clamp(76px,13vw,120px) }
 .pager { display:flex; justify-content:space-between; gap:20px; margin-top:26px; font-size:15px; line-height:1.4 }
 .pager a { padding:8px 0; text-decoration-thickness:1px }
 .pager a:hover { color:var({{Echo Park Lake}}) }
 .pager a:last-child { text-align:right }
-.postcard-more { margin-top:20px; font-size:15px; line-height:1.5; color:var(--muted) }
+.palette-more { margin-top:20px; font-size:15px; line-height:1.5; color:var(--muted) }
 @media(max-width:1250px) {
   .name { flex:none }
   .meta { flex-direction:column; gap:2px; font-size:13px; letter-spacing:-.035em }
@@ -219,6 +220,7 @@ header.compact { padding-bottom:clamp(16px,2vw,24px) }
   .download { padding:0 13px 0 11px; gap:6px }
   .stories .swatches { --gap:5px; --ratio:.62 }
   .stories .meta { font-size:12px; line-height:1.2; letter-spacing:-.03em; hyphens:auto }
+  .stories .hex { font-size:11px; letter-spacing:-.06em }
   .stories .copy-set { padding:9px 0 }
   .card-head { gap:14px; margin-bottom:16px }
   .card-actions { margin-top:10px }
@@ -241,6 +243,7 @@ header.compact { padding-bottom:clamp(16px,2vw,24px) }
   .download { font-size:12.5px; padding:0 11px 0 9px; gap:5px }
   .stories .swatches { --gap:4px }
   .stories .meta { font-size:11px; letter-spacing:-.035em }
+  .stories .hex { font-size:10.5px; letter-spacing:-.07em }
 }
 @media(max-width:359px) {
   header,.tools,main,.footer-inner { width:94% }
