@@ -37,11 +37,12 @@ class PaletteTest(unittest.TestCase):
             row["variable"] = f"--test-{i}"
         self.write_rows()
         out = self.root / "output"
-        (out / "pdf").mkdir(parents=True)
-        (out / "pdf/03-css-variables.pdf").write_bytes(b"%PDF-test")
+        static = self.root / "static"
+        static.mkdir()
+        (static / "los-angeles.pdf").write_bytes(b"%PDF-test")
 
         custom = palette.load_palette(self.path)
-        web.build_web(custom, out_dir=out)
+        web.build_web(custom, out_dir=out, static_dir=static)
 
         css = (out / "site/los-angeles.css").read_text(encoding="utf-8")
         expected = [(row["variable"], row["hex"]) for row in self.rows]
@@ -82,10 +83,24 @@ class PaletteTest(unittest.TestCase):
         out = self.root / "output"
         stderr = io.StringIO()
         with redirect_stderr(stderr):
-            renderer.main(["--web", "--out", str(out)])
+            web.build_web(out_dir=out, static_dir=self.root / "missing")
         self.assertTrue((out / "site/index.html").exists())
         self.assertFalse((out / "site/los-angeles.pdf").exists())
         self.assertIn("skipped copying los-angeles.pdf", stderr.getvalue())
+
+    def test_committed_prints_are_complete_and_current(self):
+        for _, href in web.print_files():
+            self.assertTrue((web.STATIC / href).exists(), href)
+        saved = (web.STATIC / "fingerprint.txt").read_text(encoding="utf-8").strip()
+        self.assertEqual(saved, web.prints_fingerprint(palette.load_palette()), "Run npm run prints")
+
+    def test_changed_color_warns_about_old_prints(self):
+        self.rows[0]["hex"] = "#010203"
+        self.write_rows()
+        stderr = io.StringIO()
+        with redirect_stderr(stderr):
+            web.build_web(palette.load_palette(self.path), out_dir=self.root / "output")
+        self.assertIn("prints don't match", stderr.getvalue())
 
     def test_pages_links_and_metadata(self):
         out = self.root / "output"
@@ -96,7 +111,13 @@ class PaletteTest(unittest.TestCase):
             (out / "images" / image).write_bytes(b"png")
         for name in ("home", *(card.slug for card in web.CARDS)):
             (out / f"images/social-{name}.png").write_bytes(b"png")
-        web.build_web(out_dir=out)
+        pal = palette.load_palette()
+        static = self.root / "static"
+        web.update_static(pal, out, static)
+        stderr = io.StringIO()
+        with redirect_stderr(stderr):
+            web.build_web(pal, out_dir=out, static_dir=static)
+        self.assertEqual(stderr.getvalue(), "")
         site = out / "site"
 
         pages = sorted(site.rglob("*.html"))

@@ -25,12 +25,12 @@ if __package__:
     from .palette import CSV_PATH, WHITE, is_pale, load_palette, type_color
     from .stamps import stamp
     from .sunset import BANDS, sunset_grid
-    from .web import CARDS, COLLECTIONS, OUT, STUDIO, build_web
+    from .web import CARDS, COLLECTIONS, OUT, STATIC, STUDIO, build_web, update_static
 else:
     from palette import CSV_PATH, WHITE, is_pale, load_palette, type_color
     from stamps import stamp
     from sunset import BANDS, sunset_grid
-    from web import CARDS, COLLECTIONS, OUT, STUDIO, build_web
+    from web import CARDS, COLLECTIONS, OUT, STATIC, STUDIO, build_web, update_static
 
 W, H = 20 * 72, 30 * 72
 INK = "#191C1B"
@@ -601,7 +601,7 @@ def comparison(palette, *, out_dir=OUT):
     )
 
 
-def build_prints(palette, *, out_dir=OUT, studio_dir=STUDIO, include_300dpi=True):
+def build_prints(palette, *, out_dir=OUT, studio_dir=STUDIO, include_300dpi=True, static_dir=None):
     folders = ["pdf", "previews", "images", "social"] + (["png-300dpi"] if include_300dpi else [])
     for folder in folders:
         (out_dir / folder).mkdir(parents=True, exist_ok=True)
@@ -648,8 +648,10 @@ def build_prints(palette, *, out_dir=OUT, studio_dir=STUDIO, include_300dpi=True
 
     with ThreadPoolExecutor(max_workers=min(len(jobs), os.cpu_count() or 4)) as pool:
         list(pool.map(lambda cmd: run(cmd, check=True), jobs))
-    # The website copies the finished PDFs and images.
-    build_web(palette, out_dir=out_dir, studio_dir=studio_dir)
+    # The website copies the finished PDFs and images. Trial builds leave the committed ones alone.
+    static_dir = static_dir or out_dir / "static"
+    update_static(palette, out_dir, static_dir)
+    build_web(palette, out_dir=out_dir, studio_dir=studio_dir, static_dir=static_dir)
 
 
 def main(argv=None):
@@ -680,7 +682,13 @@ def main(argv=None):
     if args.web:
         build_web(palette, out_dir=args.out)
     else:
-        build_prints(palette, out_dir=args.out, include_300dpi=not args.previews)
+        real = args.out.resolve() == OUT and args.csv.resolve() == CSV_PATH
+        build_prints(
+            palette,
+            out_dir=args.out,
+            include_300dpi=not args.previews,
+            static_dir=STATIC if real else None,
+        )
 
 
 if __name__ == "__main__":

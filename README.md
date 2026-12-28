@@ -6,7 +6,7 @@ This project generates the `hues.la` website, the `los-angeles.css` stylesheet a
 
 ## How the parts fit together
 
-All source files live in `studio/`. Everything generated goes to `output/` (gitignored).
+All source files live in `studio/`. Everything generated goes to `output/` (gitignored). The finished PDFs and images the site needs are also committed in `static/`, because only a Mac with the right fonts can build them.
 
 | Path | Role |
 | --- | --- |
@@ -18,7 +18,10 @@ All source files live in `studio/`. Everything generated goes to `output/` (giti
 | `studio/sunset.py` | Draws the 64 × 35 pixel sunset SVG from nine colors in the palette. |
 | `studio/web.py` | Holds the palette and print definitions. The eight palettes are also the printed postcards. Builds `output/site/` (homepage, one page per palette, Prints, About, 404, sitemap and robots.txt) and `output/package/` using the Python standard library only. |
 | `studio/package/` | Static metadata (`package.json`, `README.md`) copied into `output/package/` alongside `los-angeles.css` and `colors.json`. |
-| `studio/print.py` | Builds the PDF posters and postcards (`output/pdf/`), 72-DPI previews (`output/previews/`), 300-DPI PNGs (`output/png-300dpi/`), social and print preview images (`output/images/`), `output/comparison.png`, and the web build. |
+| `studio/print.py` | Builds the PDF posters and postcards (`output/pdf/`), 72-DPI previews (`output/previews/`), 300-DPI PNGs (`output/png-300dpi/`), social and print preview images (`output/images/`), `output/comparison.png`, and the web build. Copies the files the site needs to `static/`. |
+| `studio/dev.py` | Serves the site locally, rebuilds it when a source file changes and reloads the browser. |
+| `static/` | Finished PDFs and images for the site, plus a fingerprint of the colors and palettes they show. Written by `studio/print.py`. |
+| `package.json`, `vercel.json` | npm commands and Vercel settings. There are no npm dependencies to install. |
 | `studio/geocode.py` | Maps each color to a representative Los Angeles location in `output/locations.json`. |
 | `studio/factcheck.py` | Fact-checks each `description` with an OpenAI model and web search. Writes `output/factcheck.json` and a review report, `output/factcheck.md`. |
 | `tests/test_palette.py` | Unit tests covering CSV validation, token ordering, exports, sunset generation, geocoder config and stamp contrast. |
@@ -27,34 +30,30 @@ All source files live in `studio/`. Everything generated goes to `output/` (giti
 
 ## Build
 
-Requires Python 3.11+.
-
-Build the website and CSS package (standard library only, no fonts or PDF libraries needed):
+Work on the site:
 
 ```sh
-python3 studio/print.py --web
+npm run dev
 ```
 
-`--web` copies the PDFs and images from the last print build. Run the full build at least once before deploying, or those downloads and social images will be missing.
+This serves the site at `http://localhost:8000`, rebuilds it when you save a file in `studio/` and reloads the browser. Set `PORT` to use another port.
 
-Preview the built site locally:
+Build the website and CSS package, as Vercel does. This needs only Python's standard library:
 
 ```sh
-python3 -m http.server 8000 --bind 127.0.0.1 --directory output/site
+npm run build
 ```
 
-Build prints, previews and the website (requires `reportlab` and `pypdf` from `pyproject.toml`, macOS system fonts `HelveticaNeue.ttc` and `Bodoni 72.ttc`, `JetBrainsMono-Regular.ttf` and `JetBrainsMono-Medium.ttf` in `~/Library/Fonts`, and Poppler's `pdftocairo`):
+Build the prints, images and website:
 
 ```sh
 uv sync
-.venv/bin/python studio/print.py
+npm run prints
 ```
 
-Pass `--previews` to build PDFs, 72-DPI previews and the website while skipping 300-DPI PNGs:
+This requires Python 3.11+, `reportlab` and `pypdf` from `pyproject.toml`, macOS system fonts `HelveticaNeue.ttc` and `Bodoni 72.ttc`, `JetBrainsMono-Regular.ttf` and `JetBrainsMono-Medium.ttf` in `~/Library/Fonts`, and Poppler's `pdftocairo`. Add `-- --previews` to skip the 300-DPI PNGs.
 
-```sh
-.venv/bin/python studio/print.py --previews
-```
+Run it after changing a color, name or palette, or the code that draws the prints, and commit the updated `static/` folder. The web build warns if the prints don't match the current colors.
 
 Update `output/locations.json` (reuses cached coordinates; new queries require `GOOGLE_GEOCODER` in the environment or `.env`, see `.env.example`):
 
@@ -80,7 +79,7 @@ Display names are referenced by the eight palettes in `studio/web.py`, the pixel
 ## Tests
 
 ```sh
-python3 -m unittest discover -s tests
+npm test
 ```
 
 ## License

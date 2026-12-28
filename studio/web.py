@@ -1,6 +1,7 @@
 """Build the hues.la website and los-angeles.css package using Python stdlib only."""
 
 import csv
+import hashlib
 import io
 import json
 import re
@@ -24,6 +25,7 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 STUDIO = Path(__file__).resolve().parent
 OUT = ROOT / "output"
+STATIC = ROOT / "static"  # Finished prints and images, committed so any machine can build the site.
 
 SITE_URL = "https://hues.la/"
 
@@ -325,27 +327,50 @@ def card_page(index, palette):
 '''
 
 
-def copy_prints(out_dir, site):
-    """Copy the PDFs and images built by print.py, or say what is missing."""
-    files = [(out_dir / "pdf" / pdf, site / href) for _, _, pdf, href, _, _ in PRINTS]
+def prints_fingerprint(palette):
+    """Identify the colors and palettes that the prints show."""
+    colors = [[r["palette"], r["name"], r["variable"], r["hex"]] for r in palette.rows]
+    cards = [[card.slug, card.title, card.motif, card.stamp, card.names] for card in CARDS]
+    return hashlib.sha256(json.dumps([colors, cards]).encode()).hexdigest()
+
+
+def print_files():
+    """Where each finished file sits in output/ and on the site."""
+    files = [(f"pdf/{pdf}", href) for _, _, pdf, href, _, _ in PRINTS]
     images = [image for *_, image, _ in PRINTS]
     images += [f"social-{name}.png" for name in ("home", *(card.slug for card in CARDS))]
-    files += [(out_dir / "images" / name, site / "images" / name) for name in images]
+    return files + [(f"images/{name}", f"images/{name}") for name in images]
+
+
+def update_static(palette, out_dir, static_dir=STATIC):
+    """Replace static/ with the files print.py just built."""
+    if static_dir.exists():
+        shutil.rmtree(static_dir)
+    for source, href in print_files():
+        target = static_dir / href
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(out_dir / source, target)
+    (static_dir / "fingerprint.txt").write_text(prints_fingerprint(palette) + "\n", encoding="utf-8")
+
+
+def copy_static(palette, static_dir, site):
+    """Copy the prints and images to the site, or say what is missing or out of date."""
     missing = []
-    for source, target in files:
+    for _, href in print_files():
+        source, target = static_dir / href, site / href
         if source.exists():
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)
         else:
             missing.append(target.name)
     if missing:
-        print(
-            f"Note: skipped copying {', '.join(missing)} (run studio/print.py to generate prints and images).",
-            file=sys.stderr,
-        )
+        print(f"Note: skipped copying {', '.join(missing)} (run npm run prints to build them).", file=sys.stderr)
+    fingerprint = static_dir / "fingerprint.txt"
+    if fingerprint.exists() and fingerprint.read_text(encoding="utf-8").strip() != prints_fingerprint(palette):
+        print("Warning: the prints don't match the current colors. Run npm run prints on a Mac.", file=sys.stderr)
 
 
-def build_web(palette=None, *, out_dir=OUT, studio_dir=STUDIO, csv_path=CSV_PATH):
+def build_web(palette=None, *, out_dir=OUT, studio_dir=STUDIO, csv_path=CSV_PATH, static_dir=STATIC):
     """Build output/site/ and output/package/ without PDF or font dependencies."""
     if palette is None:
         palette = load_palette(csv_path)
@@ -432,7 +457,7 @@ def build_web(palette=None, *, out_dir=OUT, studio_dir=STUDIO, csv_path=CSV_PATH
     (site / "favicon.svg").write_text(favicon_svg(disc), encoding="utf-8")
     (site / "favicon.ico").write_bytes(favicon_ico(disc))
     (site / "apple-touch-icon.png").write_bytes(touch_icon(palette.colors))
-    copy_prints(out_dir, site)
+    copy_static(palette, static_dir, site)
 
 
 if __name__ == "__main__":

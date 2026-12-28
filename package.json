@@ -1,0 +1,13 @@
+{
+  "name": "hues.la",
+  "private": true,
+  "description": "A field guide to Los Angeles in 75 colors.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "python3 studio/dev.py",
+    "start": "npm run dev",
+    "build": "python3 studio/print.py --web",
+    "prints": ".venv/bin/python studio/print.py",
+    "test": "python3 -m unittest discover -s tests"
+  }
+}
