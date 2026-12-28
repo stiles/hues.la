@@ -220,6 +220,7 @@ class Site:
         # The host serves 404.html at any depth, so its links start at the domain root.
         root = "/" if noindex else "../" * path.count("/")
         home = path == ""
+        masthead = path in ("about/", "prints/")
         nav = []
         for label, href, view in (
             ("All colors", "#colors", "colors"),
@@ -245,7 +246,10 @@ class Site:
             IMAGE=f"{SITE_URL}images/social-{image}.png",
             IMAGE_ALT=escape(image_alt or "hues.la, a field guide to Los Angeles in 75 colors"),
             SITE_CSS=self.template("site.css"),
-            HEADER=self.template("home-header.html" if home else "page-header.html", ROOT=root),
+            HEADER=self.template(
+                "home-header.html" if home else "masthead.html" if masthead else "page-header.html",
+                ROOT=root,
+            ),
             NAV="\n    ".join(nav),
             TOOLS=tools,
             MAIN=main,
