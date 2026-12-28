@@ -19,7 +19,7 @@ Decisions and reviews, roughly in order:
 - [x] Confirm the reuse terms on the About page. The CSS and data are MIT. The draft says prints are free for personal, classroom and office use and gifts, and asks people to check with you before selling them. The repository’s MIT license covers the code that generates the prints, so decide whether to state separate terms for the artwork.
 - [ ] Make one test print and do the print checks below.
 - [x] Add analytics. Google Tag Manager container `GTM-P2KB2Q62` loads Google Analytics on every page through [layout.html](studio/site/layout.html). It runs only on `hues.la` and `www.hues.la`, so previews aren’t counted. Consent mode turns off its cookies in the EU, EEA, UK and Switzerland.
-- [ ] Review the draft privacy note on the [About page](studio/site/about.html).
+- [x] Review the draft privacy note on the [About page](studio/site/about.html).
 - [ ] Choose a static host and deploy only `output/site/`. Run the full print build first so the PDFs and social images are included. Check the preview, including that unknown addresses show `404.html`, then connect `hues.la`, which is registered through Namecheap. Preserve existing DNS records that the site doesn’t need to change.
 - [ ] After deploying, test a postcard link in Messages and a social preview checker. Try the site on a real phone, including the share sheet.
 - [ ] After launch, keep published variable names, colors and postcard links unchanged.
