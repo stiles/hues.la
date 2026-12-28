@@ -20,6 +20,7 @@ All source files live in `studio/`. Everything generated goes to `output/` (giti
 | `studio/package/` | Static metadata (`package.json`, `README.md`) copied into `output/package/` alongside `los-angeles.css` and `colors.json`. |
 | `studio/print.py` | Builds the PDF posters and postcards (`output/pdf/`), 72-DPI previews (`output/previews/`), 300-DPI PNGs (`output/png-300dpi/`), social and print preview images (`output/images/`), `output/comparison.png`, and the web build. |
 | `studio/geocode.py` | Maps each color to a representative Los Angeles location in `output/locations.json`. |
+| `studio/factcheck.py` | Fact-checks each `description` with an OpenAI model and web search. Writes `output/factcheck.json` and a review report, `output/factcheck.md`. |
 | `tests/test_palette.py` | Unit tests covering CSV validation, token ordering, exports, sunset generation, geocoder config and stamp contrast. |
 | `PLANNING.md` | Editorial notes, palette changelog and launch checklist. |
 
@@ -59,6 +60,15 @@ Update `output/locations.json` (reuses cached coordinates; new queries require `
 ```sh
 python3 studio/geocode.py
 ```
+
+Fact-check the descriptions (requires `OPENAI_API_KEY` in `.env` or the environment; `.env` wins). Start with three rows to see the cost:
+
+```sh
+python3 studio/factcheck.py --limit 3
+python3 studio/factcheck.py
+```
+
+The report lists contradicted, outdated and unverified descriptions first, with sources and suggested wording. The script never changes `colors.csv`. Finished rows are skipped until their name or description changes, and an interrupted run resumes. New rows stop near `--budget`, which defaults to $25 per run.
 
 ## Editing colors
 
