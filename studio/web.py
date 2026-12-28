@@ -215,7 +215,7 @@ class Site:
         values = self.shared | values
         return re.sub(r"__([A-Z]+(?:_[A-Z]+)*)__", lambda match: values[match[1]], text)
 
-    def page(self, path, title, description, main, *, image="home", image_alt=None, scripts=(), tools="", after="", noindex=False):
+    def page(self, path, title, description, main, *, image="home", image_alt=None, scripts=(), tools="", noindex=False):
         """Write one page. path is "" for the homepage and ends in "/" or ".html" otherwise."""
         # The host serves 404.html at any depth, so its links start at the domain root.
         root = "/" if noindex else "../" * path.count("/")
@@ -253,8 +253,8 @@ class Site:
             NAV="\n    ".join(nav),
             TOOLS=tools,
             MAIN=main,
-            AFTER=after,
-            SCRIPT="".join(scripts),
+            AFTER=self.template("dialog.html", ROOT=root),
+            SCRIPT="".join(scripts if home else (*scripts, self.template("usage.js"))),
         )
         target = self.folder / (path if path.endswith(".html") else path + "index.html")
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -395,7 +395,6 @@ def build_web(palette=None, *, out_dir=OUT, studio_dir=STUDIO, csv_path=CSV_PATH
         pages.template("home.html"),
         scripts=(copy_js, pages.template("home.js", PALETTE_DATA=data)),
         tools=pages.template("home-tools.html"),
-        after=pages.template("dialog.html"),
     )
     for i, card in enumerate(CARDS):
         pages.page(

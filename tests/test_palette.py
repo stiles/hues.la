@@ -107,8 +107,8 @@ class PaletteTest(unittest.TestCase):
                 self.assertEqual(html.count("<h1"), 1)
                 image = re.search(r'property="og:image" content="https://hues\.la/([^"]+)"', html)[1]
                 self.assertTrue((site / image).exists())
-                # Skip links that the page's own script builds.
-                markup = re.sub(r"<script>.*?</script>", "", html, flags=re.S)
+                # Skip links that the page's own script builds, and example markup in <pre>.
+                markup = re.sub(r"<script>.*?</script>|<pre>.*?</pre>", "", html, flags=re.S)
                 for link in re.findall(r'(?:href|src)="([^"]+)"', markup):
                     path = link.partition("#")[0]
                     if not path or ":" in path:
@@ -119,7 +119,11 @@ class PaletteTest(unittest.TestCase):
                     self.assertTrue(target.exists(), link)
 
         home = (site / "index.html").read_text(encoding="utf-8")
+        about = (site / "about/index.html").read_text(encoding="utf-8")
         self.assertIn('<link rel="canonical" href="https://hues.la/">', home)
+        self.assertIn("<dialog", about)
+        self.assertIn('href="#usage"', about)
+        self.assertIn('href="../about/#reuse"', about)
         self.assertIn("noindex", (site / "404.html").read_text(encoding="utf-8"))
         sitemap = (site / "sitemap.xml").read_text(encoding="utf-8")
         self.assertEqual(sitemap.count("<loc>"), 3 + len(web.CARDS))

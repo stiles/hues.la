@@ -108,7 +108,8 @@ footer { margin-top:auto; background:#f3f0e9; border-top:1px solid var(--rule); 
 .footer-bottom a { color:var(--ink); text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px; text-decoration-color:var(--rule); transition:color .15s ease, text-decoration-color .15s ease }
 .footer-bottom a:hover { color:var({{Echo Park Lake}}); text-decoration-color:currentColor }
 dialog { background:var(--paper); color:var(--ink); border:1px solid rgb(25 28 27 / .1); border-radius:6px; padding:0; width:min(91vw,540px); box-shadow:0 24px 64px rgb(17 21 27 / .28) }
-dialog::backdrop { background:rgb(17 21 27 / .48); backdrop-filter:blur(2px) }
+dialog:modal { overscroll-behavior:contain }
+dialog::backdrop { background:rgb(17 21 27 / .48); backdrop-filter:blur(2px); overflow:hidden; overscroll-behavior:contain }
 .dialog-body { padding:28px 32px 32px }
 .dialog-head { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:16px }
 dialog h2 { font-size:clamp(22px,2vw,26px); letter-spacing:-.028em }
