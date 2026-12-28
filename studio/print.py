@@ -24,12 +24,10 @@ from subprocess import run
 if __package__:
     from .palette import CSV_PATH, WHITE, is_pale, load_palette, type_color
     from .stamps import stamp
-    from .sunset import BANDS, sunset_grid
     from .web import CARDS, COLLECTIONS, OUT, STATIC, STUDIO, build_web, update_static
 else:
     from palette import CSV_PATH, WHITE, is_pale, load_palette, type_color
     from stamps import stamp
-    from sunset import BANDS, sunset_grid
     from web import CARDS, COLLECTIONS, OUT, STATIC, STUDIO, build_web, update_static
 
 W, H = 20 * 72, 30 * 72
@@ -522,22 +520,13 @@ def collection_print(group):
     return draw
 
 
-def pixel_sun(c, x, y, size, palette):
-    for j, row in enumerate(sunset_grid()):
-        for i, band in enumerate(row):
-            if band is not None:
-                # Overlap neighbors slightly to hide antialiasing seams.
-                rect(c, x + i * size, y + j * size, size + 0.2, size + 0.2, palette.colors[BANDS[band]])
-
-
 def social_home(c, palette):
     w, h = SOCIAL
     rect(c, 0, 0, w, h, PAPER)
-    pixel_sun(c, 628, 210, 8, palette)
-    label(c, "hues", 60, 246, "Bold", 170, INK, -7)
-    label(c, ".la", 60 + width("hues", "Bold", 170, -7) - 7, 246, "Bold", 170, palette.colors["Angels Flight"], -7)
-    for i, text in enumerate(("A field guide to", "Los Angeles in 75 colors")):
-        label(c, text, 68, 340 + 48 * i, "Grotesk", 38, INK, -0.8)
+    size, track = 300, -12
+    label(c, "hues", 52, 300, "Bold", size, INK, track)
+    label(c, ".la", 52 + width("hues", "Bold", size, track) + track, 300, "Bold", size, palette.colors["Angels Flight"], track)
+    label(c, "A field guide to Los Angeles in 75 colors", 68, 404, "Grotesk", 48, INK, -1)
     for i, color in enumerate(palette.colors.values()):
         rect(c, i * w / 75, 490, w / 75 + 0.2, h - 490, color)
 

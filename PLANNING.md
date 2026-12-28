@@ -8,20 +8,19 @@ Publish the free [website](output/site/index.html) at `hues.la`, with all 75 col
 
 ## Handoff
 
-Updated December 28, 2026. The site isn’t deployed. Vercel is the planned host, and its setup is on the `vercel-workflow` branch.
+Updated December 28, 2026. The site is live at [hues-la.vercel.app](https://hues-la.vercel.app). `hues.la` isn’t connected yet. Pushing to `main` updates the live site, and pushing another branch creates a preview.
 
 **Where things stand**
 
 - The website, prints and CSS package match the current colors. Finished PDFs and images are committed in `static/`, so a fresh clone can build the whole site without the Mac fonts. See [Build](#build).
-- The unit tests pass. Every page also passed checks in Chromium and WebKit, Safari’s engine, from 320 to 1,280 px wide. Safari itself and real phones are untested, and nothing has been test printed.
+- The unit tests pass. The live site also passed checks in Chromium and WebKit, Safari’s engine, at phone and desktop widths. Safari itself and real phones are untested, and nothing has been test printed.
 - The descriptions are fact-checked, except for Guava Paleta, which Matt confirmed in person. Running `factcheck.py` without `--only` will check that row again and cost about $0.20. Pass `--only "Name"` to check a single color.
 
 **Next steps**
 
 1. Matt gets feedback on the colors from people who live in Los Angeles and makes a test print. The bridge green, Vincent Thomas `#3AA37A`, is the least certain color.
-2. Push the branch and check a Vercel preview. Confirm that `python3` runs in Vercel’s build, that `/about` redirects to `/about/` and that unknown addresses show the 404 page. Get Matt’s approval first, because pushing can start a deploy once the project is connected.
-3. Merge to `main`, then connect `hues.la`. Get Matt’s approval before deploying or changing DNS.
-4. Test the live site in Safari and on a real phone. In Safari, the browser’s own find may not open closed descriptions, but the site’s search box should.
+2. Test the live site in Safari and on a real phone. In Safari, the browser’s own find may not open closed descriptions, but the site’s search box should.
+3. Connect `hues.la`. Add `hues.la` and `www.hues.la` to the Vercel project, then compare the DNS records it asks for with the current ones at Namecheap. Get Matt’s approval before changing DNS. Until this is done, shared links have no preview image and analytics stays off, because both depend on `hues.la`.
 
 **Decisions to keep**
 
@@ -45,8 +44,9 @@ Decisions and reviews, roughly in order:
 - [x] Review the draft privacy note on the [About page](studio/site/about.html).
 - [x] Make the GitHub repository public, since the site links to it.
 - [x] Add an npm workflow and [Vercel settings](vercel.json).
-- [ ] Import the repository in Vercel and check a preview. Then connect `hues.la`, which is registered through Namecheap. Preserve existing DNS records that the site doesn’t need to change.
-- [ ] After deploying, test a palette link in Messages and a social preview checker. Try the site on a real phone, including the share sheet.
+- [x] Deploy to Vercel.
+- [ ] Connect `hues.la`, which is registered through Namecheap. Preserve existing DNS records that the site doesn’t need to change.
+- [ ] After connecting the domain, test a palette link in Messages and a social preview checker. Try the site on a real phone, including the share sheet.
 - [ ] After launch, keep published variable names, colors and palette links unchanged.
 
 ### Done
