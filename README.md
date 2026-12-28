@@ -10,7 +10,7 @@ All source files live in `studio/`. Everything generated goes to `output/` (giti
 
 | Path | Role |
 | --- | --- |
-| `studio/colors.csv` | Source of truth for all 75 colors: collection, display name, CSS variable, hex code and optional `full_name` for search and tooltips, and the `description` shown when a color is opened on the website. |
+| `studio/colors.csv` | Source of truth for all 75 colors: collection, display name, CSS variable, hex code, an optional `full_name` for search and tooltips, and the `description` shown when a color is opened on the website. |
 | `studio/palette.py` | Reads and validates `colors.csv` in display order (three contiguous blocks of 25 colors). |
 | `studio/site/` | Website templates, styles and scripts: a shared `layout.html`, the homepage, About and 404 pages, and the usage dialog. |
 | `studio/stamps.py` | Draws the eight palette stamps once, for both the PDFs and the website. |
@@ -22,7 +22,8 @@ All source files live in `studio/`. Everything generated goes to `output/` (giti
 | `studio/geocode.py` | Maps each color to a representative Los Angeles location in `output/locations.json`. |
 | `studio/factcheck.py` | Fact-checks each `description` with an OpenAI model and web search. Writes `output/factcheck.json` and a review report, `output/factcheck.md`. |
 | `tests/test_palette.py` | Unit tests covering CSV validation, token ordering, exports, sunset generation, geocoder config and stamp contrast. |
-| `PLANNING.md` | Editorial notes, palette changelog and launch checklist. |
+| `tests/test_factcheck.py` | Offline unit tests for the fact-checking script. They make no API calls. |
+| `PLANNING.md` | Handoff notes, launch checklist, editorial decisions and palette changelog. Start here to pick up the project. |
 
 ## Build
 
@@ -68,7 +69,7 @@ python3 studio/factcheck.py --limit 3
 python3 studio/factcheck.py
 ```
 
-The report lists contradicted, outdated and unverified descriptions first, with sources and suggested wording. The script never changes `colors.csv`. Finished rows are skipped until their name or description changes, and an interrupted run resumes. New rows stop near `--budget`, which defaults to $25 per run.
+The report lists contradicted, outdated and unverified descriptions first, with sources and suggested wording. The script never changes `colors.csv`. Finished rows are skipped until their name or description changes, and an interrupted run resumes. Use `--only "Name"` to check one color. New rows stop near `--budget`, which defaults to $25 per run.
 
 ## Editing colors
 

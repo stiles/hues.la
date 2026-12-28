@@ -6,6 +6,34 @@ This started with a daughter making an [8 × 10 Christmas print](posters/07-chip
 
 Publish the free [website](output/site/index.html) at `hues.la`, with all 75 colors, eight palettes and printable downloads. Use `hues.la` as the brand and site masthead, and keep `los-angeles.css` as the downloadable stylesheet, package and CSS-variables poster title.
 
+## Handoff
+
+Updated December 28, 2026. Everything through `9ca885f` is on `main`. The site isn’t deployed, and no host has been chosen.
+
+**Where things stand**
+
+- The website, prints and CSS package were rebuilt after the last color change. They live in `output/`, which Git ignores, so a fresh clone needs a full build. See [Build](#build).
+- The unit tests pass. The homepage and Palettes section also passed Chromium checks at phone and desktop widths. Safari and real phones are untested, and nothing has been test printed.
+- The descriptions are fact-checked, except for Guava Paleta, which Matt confirmed in person. Running `factcheck.py` without `--only` will check that row again and cost about $0.20. Pass `--only "Name"` to check a single color.
+
+**Next steps**
+
+1. Matt gets feedback on the colors from people who live in Los Angeles and makes a test print. The bridge green, Vincent Thomas `#3AA37A`, is the least certain color.
+2. Choose a static host with Matt. Uploading `output/site/` directly is the simplest start, because the print build needs fonts from Matt’s Mac. An automatic build would have to get the PDFs and images another way.
+3. Run the full build, deploy a preview, check it, then connect `hues.la`. Get Matt’s approval before deploying or changing DNS.
+4. Test the live site in Safari and on a real phone. In Safari, the browser’s own find may not open closed descriptions, but the site’s search box should.
+
+**Decisions to keep**
+
+- Palette lines describe scenes Angelenos know. Don’t write invented first-person memories. The About page is the personal part of the site, and Matt edits it.
+- Every color in a palette should belong to its scene, even if that means changing the main 75.
+- Descriptions stay closed until someone clicks a color’s name or a search matches the text. Keep the type small, let lines run the full width and underline the name in its color. Matt doesn’t want a color strip on the left edge.
+
+**Stale files in `output/`**
+
+- `los-angeles-css-0.1.0.tgz` predates the recent color changes. Repack it from `output/package/` before sharing it.
+- `mockups/`, `review/` and some social images in `images/` are left over from earlier versions. None of them are part of the site.
+
 ## Launch checklist
 
 ### Needs Matt
@@ -36,7 +64,7 @@ Decisions and reviews, roughly in order:
 - [x] Make 8 × 10 prints. All 75 colors would be too small to read at that size, so there are three prints with 25 colors each, like the original gift.
 - [x] Fact-check the color descriptions and show them on the website. Clicking a color’s name opens its description, and search covers the descriptions too. An AI fact check with web search supported 74 of the 75. Guava Paleta names Mateo’s on Sepulveda Boulevard, which Matt confirmed in person.
 - [x] Add an About page and a note about reusing the CSS and prints.
-- [x] Check the site in Chrome from 320 to 1,440 px wide and with a keyboard, including search, copying, postcard links and downloads.
+- [x] Check the site in Chrome from 320 to 1,440 px wide and with a keyboard, including search, copying, palette links and downloads.
 - [x] Add page titles, descriptions, canonical URLs, social images, `robots.txt`, `sitemap.xml`, a favicon, a touch icon and a 404 page.
 
 ## Palette draft
@@ -76,6 +104,8 @@ Short labels keep their original locations. For example, Mooncake still maps to 
 <details>
 <summary>First nine changes before this draft</summary>
 
+Thai Tea and Catalina at Dusk have since left the palette.
+
 | Original color | New color | Reason |
 | --- | --- | --- |
 | Mariachi Plaza `#F5C542` | Backyard Swimming Pool `#36C5C5` | Mariachi Plaza is nearly identical to Golden Hour. The palette needs a bright turquoise. |
@@ -90,7 +120,7 @@ Short labels keep their original locations. For example, Mooncake still maps to 
 
 </details>
 
-Keep the red `#D9482F` accent separate from the palette. Reserve it for large text and decoration. “A pink box of conchas” ends with Little Ethiopia Coffee.
+Keep the red `#D9482F` accent separate from the palette. Reserve it for large text and decoration.
 
 Keep Paco’s Tacos unchanged because it comes from the original family print. Keep Hollywood Sign and June Gloom as two intentionally pale colors. Keep the other landscape colors that depict dusk or night, including Mount Baldy, Palos Verdes, Venice Beach and Sixth Street Bridge.
 
@@ -99,7 +129,7 @@ Keep Paco’s Tacos unchanged because it comes from the original family print. K
 - [x] Choose the dark or white copy icon with the higher WCAG contrast ratio. The lowest ratio across all 75 swatches is 4.35:1 on 405 Brake Lights.
 - [x] Add a stronger outline to the nine palest swatches on the website and prints, including 101 Headlights, Hollywood Sign and June Gloom.
 - [x] Use dark lettering on the Angels Flight stamp and enlarge “LOS ANGELES” on all stamps from about 5.3 to 6 pt on the 6 × 4-inch cards. Every stamp has at least 4.5:1 contrast, which a test now checks.
-- [x] Increase mobile postcard labels from 11 to 12 px (11 px on the narrowest phones).
+- [x] Increase mobile palette labels from 11 to 12 px (11 px on the narrowest phones).
 - [x] Add notes to the usage guide about text contrast, color vision deficiencies, personal interpretation and endorsement. The build counts how many colors reach 4.5:1 on the paper background, currently 30.
 - [ ] Make one test print. Check the smallest labels, especially `--griffith-observatory` (about 13.5 pt at full size), the gray hex codes, the pale swatches, the 6.6 pt hex codes on the 8 × 10 prints and the stamp lettering on the postcards.
 - [ ] On the same print, compare East LA Mural with Queen Mary, Freeway Signs with Sawtelle, Piñata District with Olvera Street, and the other close pairs in the checklist above. Mooncake and Little Ethiopia Coffee are far enough apart (16.3) that they should be fine.
