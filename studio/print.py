@@ -241,7 +241,7 @@ STRIPS = {
     "After Dark": [
         "City Hall",
         "LAX Pylons",
-        "Dodger Blue",
+        "Bradbury Building",
         "Lakers Purple",
         "Sixth Street Bridge",
         "Port of LA",

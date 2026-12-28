@@ -17,7 +17,7 @@ Decisions and reviews, roughly in order:
 - [ ] Edit the eight postcard notes in `CARDS` in [web.py](studio/web.py). They are first drafts.
 - [x] Edit the [About page](studio/site/about.html). It’s a first draft in your voice, including the line that says you chose the colors “by eye and by memory.” Confirm the family is comfortable with how it mentions the gift. It uses no names or photos.
 - [x] Confirm the reuse terms on the About page. The CSS and data are MIT. The draft says prints are free for personal, classroom and office use and gifts, and asks people to check with you before selling them. The repository’s MIT license covers the code that generates the prints, so decide whether to state separate terms for the artwork.
-- [ ] Decide whether the color descriptions in [colors.csv](studio/colors.csv) should appear on the website. They are still drafts and need a fact check, but the CSV download already includes them.
+- [ ] Open question: should the color descriptions in [colors.csv](studio/colors.csv) appear on the website, and if so, where? An AI fact check with web search supported 74 of the 75. Guava Paleta is unverified because no source confirms that street carts sell that flavor. The CSV download already includes the descriptions.
 - [ ] Make one test print and do the print checks below.
 - [x] Add analytics. Google Tag Manager container `GTM-P2KB2Q62` loads Google Analytics on every page through [layout.html](studio/site/layout.html). It runs only on `hues.la` and `www.hues.la`, so previews aren’t counted. Consent mode turns off its cookies in the EU, EEA, UK and Switzerland.
 - [ ] Review the draft privacy note on the [About page](studio/site/about.html).
@@ -53,10 +53,12 @@ The [full palette](output/previews/03-css-light.png) keeps 25 colors per collect
 | Santa Monica Pier       | Clear sky blue   | `#70AFD0` |
 | Spanish Revival         | Spanish clay     | `#B65D3D` |
 | South Seas              | Vintage teal     | `#5E776D` |
+| Bradbury Building       | Antique bronze   | `#796044` |
 
 - **Daytime** adds Spanish Revival and MacArthur Park. Mexican Fan Palm replaces Palm Trees. Keep San Pedro’s pale blue and drop Last Light Over San Pedro.
 - **Golden Hour** adds East LA Mural, Tehrangeles Saffron and Santa Monica Pier. Jacaranda replaces Jacaranda Season. Valley Crape Myrtle combines The Valley with the pink from Bougainvillea. Elote Cart, Cabrillo Beach and Thai Tea (formerly Thai Town) leave this draft.
 - **After Dark** adds Mooncake (Monterey Park), Sepulveda Pass and South Seas, the [Reseda apartments](https://www.discoverlosangeles.com/things-to-do/south-seas-apartments). Koreatown moves here in gochujang red `#B43B43`. It’s the only Koreatown swatch. The Wiltern remains the stamp on “After the encore.” Palm Silhouettes and Koreatown Neon leave the palette.
+- **Bradbury Building** replaces Dodger Blue in After Dark. Dodger Stadium stays in Daytime with the official Dodger blue, `#005A9C`.
 - **LAPD Helicopter** replaces Helicopter Spotlight. The blue-black `#151B22` draws on the [black-and-white paint scheme](https://www.lapdonline.org/newsroom/helicopters-become-black-and-whites-in-the-sky/) and closes the final row of After Dark. These are personal color choices.
 
 ### Website and labels
@@ -127,4 +129,4 @@ Run `python3 studio/geocode.py` to update the local location data. It reuses cac
 
 ## After launch
 
-Consider a separate collection covering parts of Los Angeles County that are missing or underrepresented: more of the San Fernando and San Gabriel valleys, East Los Angeles and the Gateway Cities. Other possibilities include Little Armenia, Glendale, Pico-Union, West Hollywood and Cambodia Town. Ask residents to name specific things they see in their neighborhoods. For a Tongva place such as Kuruvungna Springs, seek input from people connected to that place. Future postcards could also focus on South LA, the Valley or the eastern part of the county.
+Consider a separate collection covering parts of Los Angeles County that are missing or underrepresented: more of the San Fernando and San Gabriel valleys, East Los Angeles and the Gateway Cities. Other possibilities include Little Armenia, Glendale, Pico-Union, West Hollywood and Cambodia Town. Ask residents to name specific things they see in their neighborhoods. For a Tongva place such as Kuruvungna Springs, seek input from people connected to that place. Ballona Creek (tidal slate, `#597D89`) and Abbot Kinney (dusty coral, `#CE8B7C`) were considered for the main palette and could go here. Future postcards could also focus on South LA, the Valley or the eastern part of the county.
