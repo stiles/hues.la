@@ -105,6 +105,10 @@ class PaletteTest(unittest.TestCase):
             with self.subTest(page=str(page.relative_to(site))):
                 self.assertNotRegex(html, r"__[A-Z_]+__|\{\{")
                 self.assertEqual(html.count("<h1"), 1)
+                self.assertEqual(html.count("gtm.js?id=GTM-P2KB2Q62"), 1)
+                self.assertNotIn('src="https://www.googletagmanager.com', html)
+                # Google ignores consent defaults that are set after other commands.
+                self.assertLess(html.index("gtag('consent', 'default'"), html.index("gtag('js'"))
                 image = re.search(r'property="og:image" content="https://hues\.la/([^"]+)"', html)[1]
                 self.assertTrue((site / image).exists())
                 # Skip links that the page's own script builds, and example markup in <pre>.
