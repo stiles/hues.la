@@ -68,10 +68,11 @@ class PaletteTest(unittest.TestCase):
         self.assertEqual(svg.count("<path "), len(sunset.BANDS))
         for name in sunset.BANDS:
             self.assertIn(custom.colors[name], svg)
-        data = json.loads(re.search(r"const \{colors, cards, fullNames\} = (.*);", site)[1])
+        data = json.loads(re.search(r"const \{colors, cards, fullNames, descriptions\} = (.*);", site)[1])
         self.assertEqual(data["colors"], entries)
         self.assertEqual(data["fullNames"]["Mooncake"], "Monterey Park Mooncake")
         self.assertEqual(data["fullNames"]["PCH"], "Pacific Coast Highway")
+        self.assertEqual(data["descriptions"], {row["name"]: row["description"] for row in self.rows})
         for text in (site, (out / "package/README.md").read_text(encoding="utf-8")):
             self.assertNotIn("{{", text)
             self.assertIn("var(--test-", text)

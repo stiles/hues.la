@@ -10,7 +10,7 @@ All source files live in `studio/`. Everything generated goes to `output/` (giti
 
 | Path | Role |
 | --- | --- |
-| `studio/colors.csv` | Source of truth for all 75 colors: collection, display name, CSS variable, hex code and optional `full_name` for search and tooltips, and draft `description` text. |
+| `studio/colors.csv` | Source of truth for all 75 colors: collection, display name, CSS variable, hex code and optional `full_name` for search and tooltips, and the `description` shown when a color is opened on the website. |
 | `studio/palette.py` | Reads and validates `colors.csv` in display order (three contiguous blocks of 25 colors). |
 | `studio/site/` | Website templates, styles and scripts: a shared `layout.html`, the homepage, About and 404 pages, and the usage dialog. |
 | `studio/stamps.py` | Draws the eight postcard stamps once, for both the PDFs and the website. |

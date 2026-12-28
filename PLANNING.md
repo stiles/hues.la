@@ -17,7 +17,6 @@ Decisions and reviews, roughly in order:
 - [ ] Edit the eight postcard notes in `CARDS` in [web.py](studio/web.py). They are first drafts.
 - [x] Edit the [About page](studio/site/about.html). It’s a first draft in your voice, including the line that says you chose the colors “by eye and by memory.” Confirm the family is comfortable with how it mentions the gift. It uses no names or photos.
 - [x] Confirm the reuse terms on the About page. The CSS and data are MIT. The draft says prints are free for personal, classroom and office use and gifts, and asks people to check with you before selling them. The repository’s MIT license covers the code that generates the prints, so decide whether to state separate terms for the artwork.
-- [ ] Open question: should the color descriptions in [colors.csv](studio/colors.csv) appear on the website, and if so, where? An AI fact check with web search supported 74 of the 75. Guava Paleta now names Mateo’s on Sepulveda Boulevard, which Matt confirmed in person. The CSV download already includes the descriptions.
 - [ ] Make one test print and do the print checks below.
 - [x] Add analytics. Google Tag Manager container `GTM-P2KB2Q62` loads Google Analytics on every page through [layout.html](studio/site/layout.html). It runs only on `hues.la` and `www.hues.la`, so previews aren’t counted. Consent mode turns off its cookies in the EU, EEA, UK and Switzerland.
 - [ ] Review the draft privacy note on the [About page](studio/site/about.html).
@@ -35,6 +34,7 @@ Decisions and reviews, roughly in order:
 - [x] Add the illustrated stamps to the website’s postcards. Each postcard has its own page, a share link and a social preview image with its stamp, title and five colors.
 - [x] Add a [Prints page](output/site/prints/index.html) with previews of the poster, 8 × 10 prints, postcard sheet and 6 × 4-inch postcards. Add a small `hues.la` credit to each print.
 - [x] Make 8 × 10 prints. All 75 colors would be too small to read at that size, so there are three prints with 25 colors each, like the original gift.
+- [x] Fact-check the color descriptions and show them on the website. Clicking a color’s name opens its description, and search covers the descriptions too. An AI fact check with web search supported 74 of the 75. Guava Paleta names Mateo’s on Sepulveda Boulevard, which Matt confirmed in person.
 - [x] Add an About page and a note about reusing the CSS and prints.
 - [x] Check the site in Chrome from 320 to 1,440 px wide and with a keyboard, including search, copying, postcard links and downloads.
 - [x] Add page titles, descriptions, canonical URLs, social images, `robots.txt`, `sitemap.xml`, a favicon, a touch icon and a 404 page.

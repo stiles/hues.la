@@ -385,7 +385,8 @@ def build_web(palette=None, *, out_dir=OUT, studio_dir=STUDIO, csv_path=CSV_PATH
         for card in CARDS
     ]
     full_names = {r["name"]: r["full_name"] for r in palette.rows if r.get("full_name")}
-    payload = {"colors": entries, "cards": cards, "fullNames": full_names}
+    descriptions = {r["name"]: r["description"] for r in palette.rows if r.get("description")}
+    payload = {"colors": entries, "cards": cards, "fullNames": full_names, "descriptions": descriptions}
     data = json.dumps(payload, ensure_ascii=False).replace("<", "\\u003c")
     copy_js = pages.template("copy.js")
     pages.page(

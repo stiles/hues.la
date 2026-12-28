@@ -1,4 +1,4 @@
-const {colors, cards, fullNames} = __PALETTE_DATA__;
+const {colors, cards, fullNames, descriptions} = __PALETTE_DATA__;
 const gallery = document.querySelector("#gallery");
 const search = document.querySelector("input");
 const intro = document.querySelector("#intro");
@@ -17,6 +17,9 @@ function groupCSS(items) {
 function fold(text) {
   return text.normalize("NFD").toLowerCase().replace(/[^a-z0-9]+/g,"");
 }
+function words(text) {
+  return " " + text.normalize("NFD").toLowerCase().replace(/[\u0300-\u036f'’]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+}
 function luminance(hex) {
   const [r,g,b] = hex.slice(1).match(/../g).map(part => {
     const s = parseInt(part,16) / 255;
@@ -32,6 +35,7 @@ function contrast(hex) {
   const whiteRatio = 1.05 / (background + .05);
   return darkRatio > whiteRatio ? darkIcon : "#fff";
 }
+const chevron = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>';
 function postcardLabel(name) {
   // Keep compact three-word labels on at most two lines without forcing wide columns.
   const words = name.split(" ");
@@ -67,7 +71,7 @@ function chip(c) {
   const el = document.createElement("div");
   el.className = "chip" + pale;
   el.style.setProperty("--on", contrast(c.hex));
-  el.innerHTML = '<button type="button" class="bar">' + icon + '</button><div class="meta"><span class="name"></span><button type="button" class="token"></button><button type="button" class="hex"></button></div>';
+  el.innerHTML = '<button type="button" class="bar">' + icon + '</button><div class="meta"><button type="button" class="name" aria-expanded="false"><span></span>' + chevron + '</button><button type="button" class="token"></button><button type="button" class="hex"></button></div>';
   const bar = el.querySelector(".bar");
   const token = el.querySelector(".token");
   const hex = el.querySelector(".hex");
@@ -75,7 +79,7 @@ function chip(c) {
   bar.style.backgroundColor = cssVar;
   bar.title = label + " · Copy " + c.hex;
   bar.setAttribute("aria-label", label + " · Copy " + c.hex);
-  el.querySelector(".name").textContent = c.name;
+  el.querySelector(".name span").textContent = c.name;
   token.textContent = c.variable;
   token.title = label + " · Copy " + cssVar;
   token.setAttribute("aria-label", label + " · Copy " + cssVar);
@@ -92,8 +96,48 @@ function chip(c) {
   };
   return el;
 }
+function setOpen(name, panel, open) {
+  name.setAttribute("aria-expanded",open);
+  // Closed text stays findable with the browser's own search, where that's supported.
+  if (open) panel.removeAttribute("hidden");
+  else panel.setAttribute("hidden","until-found");
+}
+// The panel follows its color in the DOM, so it's read next. Dense grid placement lets the
+// rest of the row fill in above it.
+function withDescription(c, open) {
+  const el = chip(c);
+  const name = el.querySelector(".name");
+  if (!descriptions[c.name]) {
+    name.disabled = true;
+    name.querySelector("svg").remove();
+    return [el];
+  }
+  const panel = document.createElement("div");
+  panel.className = "description";
+  panel.style.setProperty("--color","var(" + c.variable + ")");
+  panel.innerHTML = '<div><b></b><p></p></div>';
+  panel.querySelector("b").textContent = fullNames[c.name] || c.name;
+  panel.querySelector("p").textContent = descriptions[c.name];
+  setOpen(name, panel, open);
+  name.onclick = () => {
+    const opening = panel.hasAttribute("hidden");
+    const top = el.getBoundingClientRect().top;
+    // One at a time while browsing. A search can open several.
+    if (opening && !search.value) {
+      const other = gallery.querySelector(".description:not([hidden])");
+      if (other) setOpen(other.previousElementSibling.querySelector(".name"), other, false);
+    }
+    setOpen(name, panel, opening);
+    // Closing a panel higher up would otherwise move the color just picked.
+    scrollBy({top:el.getBoundingClientRect().top - top, behavior:"instant"});
+  };
+  panel.addEventListener("beforematch",() => setOpen(name, panel, true));
+  return [el, panel];
+}
 function colorSection(group, q) {
-  const items = fold(group.title).includes(q) ? group.items : group.items.filter(c => matches(c,q));
+  const all = fold(group.title).includes(q);
+  const found = c => !all && !matches(c,q) && describes(c);
+  const items = group.items.filter(c => all || matches(c,q) || found(c));
   if (!items.length) return null;
   const section = document.createElement("section");
   section.innerHTML = '<div class="topline"><h2></h2><span class="rule"></span><button type="button" class="copy-set">' + iconSm + '<span>Copy CSS</span></button></div><div class="swatches"></div>';
@@ -101,7 +145,7 @@ function colorSection(group, q) {
   const button = section.querySelector("button");
   button.setAttribute("aria-label","Copy CSS for " + group.title);
   Object.assign(button.dataset, {copy:groupCSS(items), label:group.title + " CSS"});
-  section.querySelector(".swatches").append(...items.map(chip));
+  section.querySelector(".swatches").append(...items.flatMap(c => withDescription(c, found(c))));
   return section;
 }
 function postcardSection(card, q) {
@@ -126,6 +170,11 @@ function postcardSection(card, q) {
 }
 function matches(c, q) {
   return [c.name,c.variable,c.hex,c.group,fullNames[c.name] || ""].some(v => fold(v).includes(q));
+}
+function describes(c) {
+  // Match from the start of a word, once there are enough letters to mean something.
+  const q = words(search.value);
+  return q.length > 3 && words(descriptions[c.name] || "").includes(q);
 }
 function render() {
   const q = fold(search.value);

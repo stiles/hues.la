@@ -60,6 +60,19 @@ button.bar:active,button.chip:active .bar { transform:translateY(0); box-shadow:
 button.bar:is(:focus-visible,:hover) svg,button.chip:is(:focus-visible,:hover) .bar svg,.chip.copied .bar svg { opacity:1; transform:scale(1) }
 .meta { display:flex; width:100%; align-items:baseline; flex-wrap:wrap; gap:3px 6px; justify-content:space-between; font:clamp(12px,.95vw,14px)/1.35 var(--mono); letter-spacing:-.035em; overflow-wrap:anywhere }
 .name { flex:0 0 100%; font:500 clamp(14px,1.05vw,15.5px)/1.3 'Helvetica Neue',Helvetica,Arial,sans-serif; letter-spacing:-.012em }
+button.name { display:inline-flex; align-items:center; gap:6px; min-height:24px; text-align:left; transition:color .15s ease }
+button.name:disabled { cursor:auto }
+button.name svg { flex:none; color:var(--muted); transition:transform .16s ease }
+button.name:enabled:hover { color:var({{Echo Park Lake}}); text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px }
+button.name:focus-visible { outline-offset:0 }
+button.name[aria-expanded="true"] svg { transform:rotate(180deg) }
+#gallery:not(.stories) .swatches { grid-auto-flow:row dense; position:relative }
+.description { grid-column:1 / -1 }
+.description[hidden] { position:absolute }
+.description > div { padding:15px 20px 17px; background:white; box-shadow:inset 0 0 0 1px var(--hairline); font-size:16px; line-height:1.5 }
+.description b { display:inline-block; font-size:15px; font-weight:600 }
+.description b::after { content:''; display:block; height:5px; margin-top:2px; background:var(--color) }
+.description p { margin-top:8px; text-wrap:pretty }
 .token { font-weight:400 }
 .stories .token { font-weight:500 }
 .hex { color:var(--muted); font-size:.93em; letter-spacing:-.01em; font-variant-numeric:tabular-nums }
