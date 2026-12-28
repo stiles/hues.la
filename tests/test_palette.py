@@ -12,7 +12,7 @@ from contextlib import redirect_stderr
 from pathlib import Path
 from unittest.mock import patch
 
-from studio import geocode, palette, sunset, web
+from studio import geocode, palette, stamps, sunset, web
 from studio import print as renderer
 
 
@@ -57,7 +57,7 @@ class PaletteTest(unittest.TestCase):
         self.assertIn('href="https://github.com/stiles/hues.la"', site)
         self.assertIn('href="https://mattstiles.me/"', site)
         self.assertIn('href="los-angeles.csv"', site)
-        self.assertIn('href="los-angeles.pdf"', site)
+        self.assertIn('href="prints/"', site)
         self.assertNotIn("Christmas print", site)
         self.assertNotIn("<select", site)
         self.assertIn(f"--ink:var({custom.variables['LAPD Helicopter']})", site)
@@ -85,6 +85,47 @@ class PaletteTest(unittest.TestCase):
         self.assertTrue((out / "site/index.html").exists())
         self.assertFalse((out / "site/los-angeles.pdf").exists())
         self.assertIn("skipped copying los-angeles.pdf", stderr.getvalue())
+
+    def test_pages_links_and_metadata(self):
+        out = self.root / "output"
+        for name in ("pdf", "images"):
+            (out / name).mkdir(parents=True)
+        for _, _, pdf, _, image, _ in web.PRINTS:
+            (out / "pdf" / pdf).write_bytes(b"%PDF-test")
+            (out / "images" / image).write_bytes(b"png")
+        for name in ("home", *(card.slug for card in web.CARDS)):
+            (out / f"images/social-{name}.png").write_bytes(b"png")
+        web.build_web(out_dir=out)
+        site = out / "site"
+
+        pages = sorted(site.rglob("*.html"))
+        self.assertEqual(len(pages), 4 + len(web.CARDS))
+        for page in pages:
+            html = page.read_text(encoding="utf-8")
+            with self.subTest(page=str(page.relative_to(site))):
+                self.assertNotRegex(html, r"__[A-Z_]+__|\{\{")
+                self.assertEqual(html.count("<h1"), 1)
+                image = re.search(r'property="og:image" content="https://hues\.la/([^"]+)"', html)[1]
+                self.assertTrue((site / image).exists())
+                # Skip links that the page's own script builds.
+                markup = re.sub(r"<script>.*?</script>", "", html, flags=re.S)
+                for link in re.findall(r'(?:href|src)="([^"]+)"', markup):
+                    path = link.partition("#")[0]
+                    if not path or ":" in path:
+                        continue
+                    target = site / path[1:] if path.startswith("/") else page.parent / path
+                    if path.endswith("/"):
+                        target /= "index.html"
+                    self.assertTrue(target.exists(), link)
+
+        home = (site / "index.html").read_text(encoding="utf-8")
+        self.assertIn('<link rel="canonical" href="https://hues.la/">', home)
+        self.assertIn("noindex", (site / "404.html").read_text(encoding="utf-8"))
+        sitemap = (site / "sitemap.xml").read_text(encoding="utf-8")
+        self.assertEqual(sitemap.count("<loc>"), 3 + len(web.CARDS))
+        self.assertNotIn("404", sitemap)
+        traffic = (site / "postcards/im-five-minutes-away/index.html").read_text(encoding="utf-8")
+        self.assertEqual(traffic.count("var(--405-brake-lights) "), 3)
 
     def test_geocoder_uses_csv_tokens_without_network(self):
         self.rows = [row for row in self.rows if geocode.QUERIES[row["name"]] is None][:2]
@@ -161,13 +202,16 @@ class PaletteTest(unittest.TestCase):
         self.assertFalse({n for row in renderer.FIELD for n in row} - names)
         self.assertFalse({n for group in renderer.STRIPS.values() for n in group} - names)
         self.assertEqual(len(web.CARDS), 8)
-        for title, _, stamp, lineup in web.CARDS:
-            self.assertIn(stamp, names)
-            self.assertEqual(len(lineup), 5, title)
-            self.assertFalse(set(lineup) - names, title)
-        self.assertEqual(web.CARDS[-1][3].count(web.BRAKES), 3)
+        self.assertEqual(len({card.slug for card in web.CARDS}), 8)
+        for card in web.CARDS:
+            self.assertRegex(card.slug, r"^[a-z0-9]+(-[a-z0-9]+)*$")
+            self.assertEqual(len(card.names), 5, card.title)
+            self.assertFalse({card.stamp, *card.names} - names, card.title)
+            accent = pal.colors[card.stamp]
+            self.assertGreaterEqual(palette.contrast(accent, stamps.stamp_ink(accent)), 4.5, card.title)
+        self.assertEqual(web.CARDS[-1].names.count(web.BRAKES), 3)
         # Bright stamps get dark ink; dark stamps stay light.
-        self.assertEqual(renderer.type_color(pal.colors["Angels Flight"]), "#090B0C")
-        self.assertEqual(renderer.type_color(pal.colors["405 Brake Lights"]), "#090B0C")
-        self.assertEqual(renderer.type_color(pal.colors["Port of LA"]), renderer.WHITE)
-        self.assertEqual(renderer.type_color(pal.colors["Griffith Park"]), renderer.WHITE)
+        self.assertEqual(palette.type_color(pal.colors["Angels Flight"]), "#090B0C")
+        self.assertEqual(palette.type_color(pal.colors["405 Brake Lights"]), "#090B0C")
+        self.assertEqual(palette.type_color(pal.colors["Port of LA"]), palette.WHITE)
+        self.assertEqual(palette.type_color(pal.colors["Griffith Park"]), palette.WHITE)

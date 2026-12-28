@@ -1,0 +1,21 @@
+<dialog aria-labelledby="guide">
+  <div class="dialog-body">
+    <div class="dialog-head">
+      <h2 id="guide">Use the palette</h2>
+      <form method="dialog"><button class="dialog-close" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></form>
+    </div>
+    <p>Click any swatch or hex code to copy its hex value. Click a variable name like <code>{{Angels Flight}}</code> to copy <code>var({{Angels Flight}})</code>.</p>
+    <p>To use the CSS variables, download <code>los-angeles.css</code> and link it before your own stylesheet.</p>
+    <pre><code>&lt;link rel="stylesheet" href="los-angeles.css"&gt;</code></pre>
+    <pre><code>body {
+  background: var({{June Gloom}});
+  color: var({{Echo Park Lake}});
+}</code></pre>
+    <p>Copy a postcard’s CSS to get its colors and a striped background. Apply the stripes with <code>background: var(--postcard)</code>.</p>
+    <h3>Check your contrast</h3>
+    <p>Test text colors before you publish. Only __READABLE__ of the 75 colors reach the 4.5:1 WCAG ratio as text on this page’s background. In charts and maps, add labels or patterns, because some of these colors look alike to people with color vision deficiencies.</p>
+    <h3>Reuse</h3>
+    <p>The CSS and color data are free to use under the MIT license, including in commercial work. <a href="about/#reuse">More about reuse and the prints</a>.</p>
+    <p>The palette is a personal interpretation of Los Angeles. Team and business names don’t imply endorsement.</p>
+  </div>
+</dialog>

@@ -2,7 +2,7 @@
 
 A field guide to Los Angeles in 75 colors, grouped into Daytime, Golden Hour and After Dark.
 
-This project generates the `hues.la` website, the `los-angeles.css` stylesheet and package preview, 20 × 30-inch posters, 6 × 4-inch postcards and a geocoded location dataset from one CSV file.
+This project generates the `hues.la` website, the `los-angeles.css` stylesheet and package preview, 20 × 30-inch posters, 8 × 10-inch prints, 6 × 4-inch postcards and a geocoded location dataset from one CSV file.
 
 ## How the parts fit together
 
@@ -12,11 +12,13 @@ All source files live in `studio/`. Everything generated goes to `output/` (giti
 | --- | --- |
 | `studio/colors.csv` | Source of truth for all 75 colors: collection, display name, CSS variable, hex code and optional `full_name` for search and tooltips, and draft `description` text. |
 | `studio/palette.py` | Reads and validates `colors.csv` in display order (three contiguous blocks of 25 colors). |
-| `studio/site.html` | Single-file template for the website (all colors, eight five-color postcards, search, copy controls and usage dialog). |
+| `studio/site/` | Website templates, styles and scripts: a shared `layout.html`, the homepage, About and 404 pages, and the usage dialog. |
+| `studio/stamps.py` | Draws the eight postcard stamps once, for both the PDFs and the website. |
+| `studio/icons.py` | Draws the favicon and touch icon. |
 | `studio/sunset.py` | Draws the 64 × 35 pixel sunset SVG from nine colors in the palette. |
-| `studio/web.py` | Builds `output/site/` and `output/package/` using the Python standard library only. |
+| `studio/web.py` | Holds the postcard and print definitions. Builds `output/site/` (homepage, one page per postcard, Prints, About, 404, sitemap and robots.txt) and `output/package/` using the Python standard library only. |
 | `studio/package/` | Static metadata (`package.json`, `README.md`) copied into `output/package/` alongside `los-angeles.css` and `colors.json`. |
-| `studio/print.py` | Builds the PDF posters and postcards (`output/pdf/`), 72-DPI previews (`output/previews/`), 300-DPI PNGs (`output/png-300dpi/`), `output/comparison.png`, and the web build. |
+| `studio/print.py` | Builds the PDF posters and postcards (`output/pdf/`), 72-DPI previews (`output/previews/`), 300-DPI PNGs (`output/png-300dpi/`), social and print preview images (`output/images/`), `output/comparison.png`, and the web build. |
 | `studio/geocode.py` | Maps each color to a representative Los Angeles location in `output/locations.json`. |
 | `tests/test_palette.py` | Unit tests covering CSV validation, token ordering, exports, sunset generation, geocoder config and stamp contrast. |
 | `PLANNING.md` | Editorial notes, palette changelog and launch checklist. |
@@ -30,6 +32,8 @@ Build the website and CSS package (standard library only, no fonts or PDF librar
 ```sh
 python3 studio/print.py --web
 ```
+
+`--web` copies the PDFs and images from the last print build. Run the full build at least once before deploying, or those downloads and social images will be missing.
 
 Preview the built site locally:
 
@@ -60,7 +64,7 @@ python3 studio/geocode.py
 
 Edit `studio/colors.csv` to change a color's name, CSS variable, hex value or display order. Keep each collection (`Daytime`, `Golden Hour`, `After Dark`) in one contiguous block of 25 rows.
 
-Display names are referenced by the eight postcards in `studio/web.py`, the pixel sunset in `studio/sunset.py`, `{{Color Name}}` placeholders in `studio/site.html` and `studio/package/README.md`, the print studies in `studio/print.py` and the queries in `studio/geocode.py`. Run the test suite after any rename to catch broken references.
+Display names are referenced by the eight postcards in `studio/web.py`, the pixel sunset in `studio/sunset.py`, `{{Color Name}}` placeholders in `studio/site/` and `studio/package/README.md`, the print studies in `studio/print.py` and the queries in `studio/geocode.py`. Run the test suite after any rename to catch broken references.
 
 ## Tests
 

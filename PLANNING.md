@@ -8,24 +8,35 @@ Publish the free [website](output/site/index.html) at `hues.la`, with all 75 col
 
 ## Launch checklist
 
+### Needs Matt
+
+Decisions and reviews, roughly in order:
+
+- [ ] Show the [updated palette](output/previews/03-css-light.png) to a few people who live in Los Angeles and finalize the colors before launch. These pairs are the closest by CIEDE2000 distance, where lower is closer: Hollywood Sign and June Gloom (2.1), Leimert Park and Lakers Gold (2.2), Piñata District and Olvera Street (2.3), Catalina at Dusk and Port of LA (2.5), Taco Truck and Fruit Cart Mango (3.1), Paco’s Tacos and 405 Brake Lights (3.4), Boyle Heights and Angels Flight (3.4).
+- [ ] Confirm the purpose of the postcards. The draft treats them as small LA stories to send to someone, with the CSS as an extra. Each now has a one- or two-line note on the website. The printed fronts leave the note off so people can write their own on the back.
+- [ ] Edit the eight postcard notes in `CARDS` in [web.py](studio/web.py). They are first drafts.
+- [ ] Edit the [About page](studio/site/about.html). It’s a first draft in your voice, including the line that says you chose the colors “by eye and by memory.” Confirm the family is comfortable with how it mentions the gift. It uses no names or photos.
+- [ ] Confirm the reuse terms on the About page. The CSS and data are MIT. The draft says prints are free for personal, classroom and office use and gifts, and asks people to check with you before selling them. The repository’s MIT license covers the code that generates the prints, so decide whether to state separate terms for the artwork.
+- [ ] Decide whether the color descriptions in [colors.csv](studio/colors.csv) should appear on the website. They are still drafts and need a fact check, but the CSV download already includes them.
+- [ ] Make one test print and do the print checks below.
+- [ ] Choose privacy-friendly analytics. Cloudflare Web Analytics is the simplest if the site is hosted there. GoatCounter and Plausible work with any host. Each needs an account, then one script tag in [layout.html](studio/site/layout.html).
+- [ ] Choose a static host and deploy only `output/site/`. Run the full print build first so the PDFs and social images are included. Check the preview, including that unknown addresses show `404.html`, then connect `hues.la`, which is registered through Namecheap. Preserve existing DNS records that the site doesn’t need to change.
+- [ ] After deploying, test a postcard link in Messages and a social preview checker. Try the site on a real phone, including the share sheet.
+- [ ] After launch, keep published variable names, colors and postcard links unchanged.
+
+### Done
+
 - [x] Put the project under version control.
 - [x] Apply the first nine palette changes.
-- [ ] Show the [updated palette](output/previews/03-css-light.png) to a few people who live in Los Angeles and finalize the colors before launch.
 - [x] Read CSS variable names and display order from [colors.csv](studio/colors.csv) across the site, package, posters and location data.
 - [x] Use the pixel sunset on the main site and shorten labels that wrap.
-- [ ] Check the close color pairs in print. After launch, keep published variable names and colors unchanged.
-- [ ] Show the readable name, CSS variable and hex code for each color on the website.
-- [ ] Clarify the purpose of the postcards: are they whimsical LA stories meant to be shared, or mini palettes people would actually use in a project? Right now they don’t have a coherent purpose—explore what they’re for and refine before building out stamps and social previews.
-- [ ] Add the illustrated stamps to the website’s postcards. Give each postcard a link and a social preview image showing its stamp, title and five colors.
-- [ ] Add a print section with previews of the [20 × 30 poster](output/pdf/03-css-variables.pdf) and the [postcard sheet](output/pdf/04-postcards.pdf). Also offer the [individual 6 × 4-inch postcards](output/pdf/postcard-fronts-6x4.pdf). Add a small `hues.la` credit to the prints.
-- [ ] Offer different poster sizes: make an 8 × 10 print as a more accessible option alongside the larger 20 × 30 poster.
-- [ ] Add an About page explaining why `hues.la` exists — inspired by my daughter’s Christmas gift to her mom and my love of Los Angeles and its glow.
-- [ ] Complete the accessibility and print checks below.
-- [ ] Add a short note explaining how people can reuse the CSS and the prints.
-- [ ] Check the site on a phone and with a keyboard. Test search, copying, postcard links and downloads.
-- [ ] Pre-launch SEO and sharing polish: review title, meta description, canonical URL, Open Graph / social share image and copy, `robots.txt`, `sitemap.xml`, favicons / touch icon, and custom 404 page.
-- [ ] Set up privacy-friendly analytics before launch.
-- [ ] Deploy only `output/site/` to a static host. Check the preview, then connect `hues.la`, which is registered through Namecheap. Preserve existing DNS records that the site doesn’t need to change.
+- [x] Show the readable name, CSS variable and hex code for each color on the website.
+- [x] Add the illustrated stamps to the website’s postcards. Each postcard has its own page, a share link and a social preview image with its stamp, title and five colors.
+- [x] Add a [Prints page](output/site/prints/index.html) with previews of the poster, 8 × 10 prints, postcard sheet and 6 × 4-inch postcards. Add a small `hues.la` credit to each print.
+- [x] Make 8 × 10 prints. All 75 colors would be too small to read at that size, so there are three prints with 25 colors each, like the original gift.
+- [x] Add an About page and a note about reusing the CSS and prints.
+- [x] Check the site in Chrome from 320 to 1,440 px wide and with a keyboard, including search, copying, postcard links and downloads.
+- [x] Add page titles, descriptions, canonical URLs, social images, `robots.txt`, `sitemap.xml`, a favicon, a touch icon and a 404 page.
 
 ## Palette draft
 
@@ -77,13 +88,12 @@ Keep Paco’s Tacos unchanged because it comes from the original family print. K
 ## Accessibility and print checks
 
 - [x] Choose the dark or white copy icon with the higher WCAG contrast ratio. The lowest ratio across all 75 swatches is 4.35:1 on 405 Brake Lights.
-- [ ] Add a slightly stronger outline to pale swatches on the website and poster. The website’s current outline is only 4% black. Check 101 Headlights, Hollywood Sign and June Gloom.
-- [ ] Use dark lettering on the Angels Flight postcard stamp. Slightly enlarge the “LOS ANGELES” lettering on all stamps, which is about 5.3 pt on the 6 × 4-inch cards. Also check stamp contrast on Port of LA and 405 Brake Lights.
-- [ ] Make one test print. Check the smallest labels, especially `--griffith-observatory` (about 13.5 pt at full size), the gray hex codes and the pale swatches.
-- [ ] On the same print, compare Mooncake with Little Ethiopia Coffee, East LA Mural with Queen Mary, Catalina at Dusk with Port of LA, and Piñata District with Olvera Street.
-- [ ] Check mobile postcard labels, which are currently 11 px, and increase their size if they’re hard to read.
-- [ ] Add a short usage note asking people to check text contrast before using these colors on their own sites. Only 29 of the current 75 colors reach 4.5:1 as text on the paper background. Recommend labels or patterns when using the palette for charts, maps or status indicators, because some colors look alike to people with color vision deficiencies.
-- [ ] Add a sentence to the usage guide saying that the palette is a personal interpretation of Los Angeles and that team and business names don’t imply endorsement.
+- [x] Add a stronger outline to the nine palest swatches on the website and prints, including 101 Headlights, Hollywood Sign and June Gloom.
+- [x] Use dark lettering on the Angels Flight stamp and enlarge “LOS ANGELES” on all stamps from about 5.3 to 6 pt on the 6 × 4-inch cards. Every stamp has at least 4.5:1 contrast, which a test now checks.
+- [x] Increase mobile postcard labels from 11 to 12 px (11 px on the narrowest phones).
+- [x] Add notes to the usage guide about text contrast, color vision deficiencies, personal interpretation and endorsement. The build counts how many colors reach 4.5:1 on the paper background, currently 29.
+- [ ] Make one test print. Check the smallest labels, especially `--griffith-observatory` (about 13.5 pt at full size), the gray hex codes, the pale swatches, the 6.6 pt hex codes on the 8 × 10 prints and the stamp lettering on the postcards.
+- [ ] On the same print, compare East LA Mural with Queen Mary, Catalina at Dusk with Port of LA, Piñata District with Olvera Street, and the other close pairs in the checklist above. Mooncake and Little Ethiopia Coffee are far enough apart (16.3) that they should be fine.
 
 ## Details to preserve
 
@@ -99,7 +109,7 @@ Keep Paco’s Tacos unchanged because it comes from the original family print. K
 
 Edit [colors.csv](studio/colors.csv) to set each color’s collection, display name, CSS variable and hex value. Move whole rows to change the order. Keep each collection in one block of 25. A spelling change in `name` leaves `variable` alone. Use the optional `full_name` column for the longer name shown on hover and matched by search.
 
-[web.py](studio/web.py) and [print.py](studio/print.py) select colors by display name for the eight postcards and smaller design studies. If a name changes, check those references, the sunset colors in [sunset.py](studio/sunset.py), the `{{Color Name}}` placeholders in [site.html](studio/site.html) and the [package guide](studio/package/README.md), and the query in [geocode.py](studio/geocode.py).
+[web.py](studio/web.py) defines the postcards and the Prints page. It and [print.py](studio/print.py) select colors by display name for the eight postcards and smaller design studies. If a name changes, check those references, the sunset colors in [sunset.py](studio/sunset.py), the `{{Color Name}}` placeholders in [the site templates](studio/site/) and the [package guide](studio/package/README.md), and the query in [geocode.py](studio/geocode.py).
 
 Use Python 3.11+ with the dependencies in [pyproject.toml](pyproject.toml) (`reportlab` and `pypdf`). Print rendering also needs macOS system fonts, JetBrains Mono Regular and Medium, and Poppler's `pdftocairo`. Rebuilding only the website (`--web`) uses the Python standard library alone.
 

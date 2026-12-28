@@ -8,12 +8,36 @@ from pathlib import Path
 CSV_PATH = Path(__file__).with_name("colors.csv")
 
 
+WHITE, DARK = "#FFFFFF", "#090B0C"
+
+
 @dataclass(frozen=True)
 class Palette:
     rows: list[dict[str, str]]
     groups: dict[str, list[str]]
     colors: dict[str, str]
     variables: dict[str, str]
+
+
+def luminance(color):
+    """WCAG relative luminance of a six-digit hex color."""
+    values = [int(color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    light = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in values]
+    return sum(v * w for v, w in zip(light, (0.2126, 0.7152, 0.0722)))
+
+
+def contrast(a, b):
+    a, b = sorted((luminance(a), luminance(b)))
+    return (b + 0.05) / (a + 0.05)
+
+
+def is_pale(color):
+    """Colors that need an outline on white or warm paper. site/home.js uses the same cutoff."""
+    return luminance(color) > 0.65
+
+
+def type_color(background):
+    return WHITE if luminance(background) < 0.185 else DARK
 
 
 def read_colors(path=CSV_PATH):

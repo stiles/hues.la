@@ -22,14 +22,18 @@ from pathlib import Path
 from subprocess import run
 
 if __package__:
-    from .palette import CSV_PATH, load_palette
-    from .web import BRAKES, CARDS, OUT, STUDIO, build_web
+    from .palette import CSV_PATH, WHITE, is_pale, load_palette, type_color
+    from .stamps import stamp
+    from .sunset import BANDS, sunset_grid
+    from .web import CARDS, COLLECTIONS, OUT, STUDIO, build_web
 else:
-    from palette import CSV_PATH, load_palette
-    from web import BRAKES, CARDS, OUT, STUDIO, build_web
+    from palette import CSV_PATH, WHITE, is_pale, load_palette, type_color
+    from stamps import stamp
+    from sunset import BANDS, sunset_grid
+    from web import CARDS, COLLECTIONS, OUT, STUDIO, build_web
 
 W, H = 20 * 72, 30 * 72
-WHITE, INK = "#FFFFFF", "#191C1B"
+INK = "#191C1B"
 PAPER = "#FAF8F3"
 ACCENT = "#D9482F"
 ICC_PROFILE = Path("/System/Library/ColorSync/Profiles/sRGB Profile.icc")
@@ -110,6 +114,15 @@ def rect(c, x, y, w, h, color):
     c.rect(x, H - y - h, w, h, stroke=0, fill=1)
 
 
+def swatch(c, x, y, w, h, color):
+    """A color block. Pale ones get a hairline so their edges hold on light paper."""
+    rect(c, x, y, w, h, color)
+    if is_pale(color):
+        c.setStrokeColor(_print_libs()["HexColor"]("#B9BBBA"))
+        c.setLineWidth(0.6)
+        c.rect(x + 0.3, H - y - h + 0.3, w - 0.6, h - 0.6, stroke=1, fill=0)
+
+
 def circle(c, x, y, r, color):
     HexColor = _print_libs()["HexColor"]
     c.setFillColor(HexColor(color))
@@ -145,13 +158,6 @@ def split_name(name, font, size, w, track=0):
     words = name.split()
     candidates = [(" ".join(words[:i]), " ".join(words[i:])) for i in range(1, len(words))]
     return min(candidates, key=lambda pair: max(width(t, font, size, track) for t in pair))
-
-
-def type_color(bg):
-    values = [int(bg[i : i + 2], 16) / 255 for i in (1, 3, 5)]
-    light = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in values]
-    luminance = sum(v * w for v, w in zip(light, (0.2126, 0.7152, 0.0722)))
-    return WHITE if luminance < 0.185 else "#090B0C"
 
 
 def striated_sun(c, x, y, radius, colors):
@@ -308,6 +314,7 @@ def atlas(c, palette, *, light=False, variables=False):
         accent,
         -5,
     )
+    label(c, "hues.la", W - edge, 128, "MonoMedium", 20, fg, align="right")
     label(c, "75 colors", W - edge, 156, "Mono", 20, muted, align="right")
     for idx, (group, names) in enumerate(palette.groups.items()):
         y0 = 263 + 635 * idx
@@ -315,7 +322,7 @@ def atlas(c, palette, *, light=False, variables=False):
         line(c, edge + width(group, "Grotesk", 32, -0.8) + 20, y0 - 10, W - edge, y0 - 10, 0.95, rule)
         for n, name in enumerate(names):
             x, y = edge + n % 5 * (w + gap), y0 + 22 + n // 5 * 111
-            rect(c, x, y, w, 67, colors[name])
+            swatch(c, x, y, w, 67, colors[name])
             text = palette.variables[name] if variables else name
             font = "MonoMedium" if variables else "Grotesk"
             fs = min(14.6 if variables else 16.5, (w - 71 + 0.23 * (len(text) - 1)) / width(text, font, 1))
@@ -331,7 +338,7 @@ def atlas_variables(c, palette):
     atlas(c, palette, light=True, variables=True)
 
 
-def export(stem, title, pages, *, out_dir=OUT, size=(W, H), raster_jobs=None, resolutions=(72, 300)):
+def export(stem, title, pages, *, out_dir=OUT, size=(W, H), folder="pdf"):
     """Embed the Mac sRGB profile as the default RGB space, leaving swatches vector."""
     libs = _print_libs()
     Canvas = libs["Canvas"]
@@ -369,24 +376,15 @@ def export(stem, title, pages, *, out_dir=OUT, size=(W, H), raster_jobs=None, re
             resources[NameObject("/ColorSpace")] = colorspaces
         colorspaces[NameObject("/DefaultRGB")] = ArrayObject([NameObject("/ICCBased"), icc])
 
-    target = out_dir / "pdf" / (stem + ".pdf")
+    target = out_dir / folder / (stem + ".pdf")
     result.write(target)
-    if size == (W, H) and resolutions:
-        folders = {72: out_dir / "previews", 300: out_dir / "png-300dpi"}
-        for res in resolutions:
-            cmd = [
-                "pdftocairo",
-                "-singlefile",
-                "-png",
-                "-r",
-                str(res),
-                str(target),
-                str(folders[res] / stem),
-            ]
-            if raster_jobs is not None:
-                raster_jobs.append(cmd)
-            else:
-                run(cmd, check=True)
+    return target
+
+
+def raster_command(pdf, target, *, dpi=None, pixels=None):
+    """Render page one at a resolution or an exact pixel width."""
+    scale = ["-r", str(dpi)] if dpi else ["-scale-to-x", str(pixels), "-scale-to-y", "-1"]
+    return ["pdftocairo", "-singlefile", "-png", *scale, str(pdf), str(target)]
 
 
 def shape(c, color, *points, stroke=0):
@@ -408,144 +406,37 @@ def shape(c, color, *points, stroke=0):
         c.drawPath(path, fill=1, stroke=0)
 
 
-def stamp(c, motif, accent):
-    ink = "#FFFAEC" if type_color(accent) == WHITE else "#090B0C"
-    # All drawings fit into the 60 pt square above the tiny place name.
-    rect(c, 0, 0, 78, 90, accent)
-    for i in range(13):
-        for y in (0, 90):
-            circle(c, 3 + i * 6, y, 1.65, WHITE)
-    for i in range(15):
-        for x in (0, 78):
-            circle(c, x, 3 + i * 6, 1.65, WHITE)
-    for x in (5, 73):
-        line(c, x, 5, x, 85, 0.7, ink)
-    for y in (5, 85):
-        line(c, 5, y, 73, y, 0.7, ink)
-    label(c, "LOS ANGELES", 39, 78, "Bold", 7.4, ink, 1, "center", 62)
-    c.setLineCap(1)
-    if motif == "sailboat":
-        circle(c, 56, 22, 5, ink)
-        shape(c, ink, (38, 12), (38, 49), (16, 49))
-        shape(c, ink, (41, 21), (41, 49), (58, 49))
-        shape(c, ink, (13, 52), (64, 52), (55, 60), (23, 60))
-        for x in (14, 28, 42, 56):
-            shape(c, ink, (x, 64), (x + 3, 66, x + 9, 61, x + 12, 64), stroke=1.4)
-    elif motif == "concha":
-        circle(c, 39, 39, 25, ink)
-        for dx in (-15, -4, 7, 18):
-            shape(c, accent, (14 + dx, 12), (57 + dx, 26, 51 + dx, 46, 29 + dx, 65), stroke=2.3)
-        shape(c, accent, (16, 60), (25, 35, 44, 19, 62, 26), stroke=2.3)
-        shape(c, accent, (28, 68), (40, 43, 49, 36, 66, 39), stroke=2.3)
-    elif motif == "swan":
-        shape(
-            c,
-            ink,
-            (11, 38),
-            (20, 40, 27, 35, 36, 38),
-            (47, 41, 48, 53, 53, 44),
-            (59, 33, 41, 27, 47, 17),
-            (51, 9, 62, 11, 63, 18),
-            (68, 23),
-            (57, 21),
-            (49, 20, 60, 30, 61, 38),
-            (67, 67, 19, 68, 11, 38),
-        )
-        circle(c, 58, 16.5, 1.7, accent)
-        shape(c, accent, (21, 43), (26, 47, 33, 50, 42, 48), stroke=1.5)
-        shape(c, accent, (26, 50), (29, 52, 36, 54, 40, 53), stroke=1.5)
-        line(c, 15, 63, 62, 63, 1.6, ink)
-    elif motif == "tower":
-        line(c, 44, 31, 44, 11, 1.6, ink)
-        shape(c, ink, (44, 11), (59, 15), (44, 20))
-        shape(c, ink, (17, 29), (21, 24), (55, 24), (62, 29))
-        shape(c, ink, (22, 31), (54, 31), (51, 45), (24, 45))
-        for i in range(3):
-            rect(c, 25 + 9 * i, 32, 7, 6, accent)
-        line(c, 15, 47, 59, 47, 2.6, ink)
-        line(c, 48, 48, 51, 64, 2.8, ink)
-        line(c, 29, 48, 26, 64, 2.8, ink)
-        line(c, 28, 48, 11, 64, 2.4, ink)
-        for i in range(4):
-            line(c, 48 + i, 51 + 4 * i, 62 + i, 51 + 4 * i, 1.3, ink)
-        line(c, 55, 47, 62, 63, 1.5, ink)
-        line(c, 10, 65, 67, 65, 1.5, ink)
-    elif motif == "baseball":
-        circle(c, 39, 39, 25, ink)
-        for side in (-1, 1):
+class PrintPen:
+    """Let stamps.py draw on a ReportLab canvas."""
 
-            def x(a, side=side):
-                return 39 + side * a
+    def __init__(self, c):
+        self.c = c
+        c.setLineCap(1)
 
-            shape(c, accent, (x(17), 20), (x(6), 31, x(6), 47, x(17), 58), stroke=1.6)
-            for dy in range(-15, 16, 5):
-                d = 9 + 0.021 * dy**2
-                line(c, x(d - 2.5), 39 + dy + 0.2 * dy, x(d + 2.5), 39 + dy - 0.2 * dy, 1.3, accent)
-    elif motif == "dome":
-        for x, y, r in [(39, 40, 14), (19, 48, 7.5), (59, 48, 7.5)]:
-            circle(c, x, y, r, ink)
-            rect(c, x - r, y, r * 2, 59 - y, ink)
-            line(c, x - r, y + 1, x + r, y + 1, 1.4, accent)
-        rect(c, 10, 59, 58, 2, ink)
-        rect(c, 15, 63, 48, 1.5, ink)
-        for x in (32, 39, 46):
-            rect(c, x - 1.7, 46, 3.4, 13, accent)
-        for x, y in [(18, 23), (52, 16), (62, 29)]:
-            shape(
-                c,
-                ink,
-                (x - 4, y),
-                (x - 1, y - 1),
-                (x, y - 5),
-                (x + 1, y - 1),
-                (x + 4, y),
-                (x + 1, y + 1),
-                (x, y + 5),
-                (x - 1, y + 1),
-            )
-    elif motif == "wiltern":
-        for i, h in enumerate([24, 34, 45, 52, 45, 34, 24]):
-            x = 14.5 + 7 * i
-            rect(c, x, 65 - h, 6, h, ink)
-            rect(c, x + 2, 70 - h, 2, h - 11, accent)
-        rect(c, 11, 45, 56, 11, accent)
-        line(c, 11, 44, 67, 44, 1.4, ink)
-        line(c, 11, 57, 67, 57, 1.4, ink)
-        label(c, "WILTERN", 39, 54, "Bold", 9.5, ink, 0.9, "center", 55)
-    elif motif == "plane":
-        shape(
-            c,
-            ink,
-            (18, 53),
-            (13, 40),
-            (17, 36),
-            (25, 46),
-            (36, 34),
-            (22, 15),
-            (26, 12),
-            (45, 26),
-            (55, 16),
-            (60, 11, 67, 13, 62, 20),
-            (52, 31),
-            (65, 51),
-            (61, 55),
-            (43, 40),
-            (31, 51),
-            (41, 60),
-            (37, 64),
-            (24, 58),
-            (17, 62),
-            (14, 59),
-        )
+    def rect(self, *args):
+        rect(self.c, *args)
+
+    def circle(self, *args):
+        circle(self.c, *args)
+
+    def line(self, *args):
+        line(self.c, *args)
+
+    def shape(self, *args, **kwargs):
+        shape(self.c, *args, **kwargs)
+
+    def label(self, text, x, y, size, color, tracking, limit):
+        label(self.c, text, x, y, "Bold", size, color, tracking, "center", limit)
 
 
 def postcard(c, palette, index):
     colors = palette.colors
-    title, motif, tint, names = CARDS[index]
+    card = CARDS[index]
+    title, names = card.title, card.names
     rect(c, 0, 0, 600, 400, WHITE)
     c.saveState()
     c.translate(492, -26)
-    stamp(c, motif, colors[tint])
+    stamp(PrintPen(c), card.motif, colors[card.stamp])
     c.restoreState()
     # Postmark waves end just inside the perforated edge.
     for y in (44, 50, 56, 62):
@@ -568,12 +459,13 @@ def postcard(c, palette, index):
     w = (540 - 4 * gap) / 5
     for i, name in enumerate(names):
         x = 30 + i * (w + gap)
-        rect(c, x, 144, w, 157, colors[name])
+        swatch(c, x, 144, w, 157, colors[name])
         fs, track = 14.2, -0.20
         lines = split_name(name, "Grotesk", fs, w, track)
         fs = min(fs, min((w - track * (len(t) - 1)) / width(t, "Grotesk", 1) for t in lines))
         for j, t in enumerate(lines):
             label(c, t, x, 326 + 17 * j, "Grotesk", fs, INK, track, limit=w)
+    label(c, "hues.la", 570, 381, "Grotesk", 10, "#5F6260", align="right")
 
 
 def wall(c, palette):
@@ -607,6 +499,73 @@ def front(palette, index):
 
     return draw
 
+
+def collection_print(group):
+    """An 8 x 10 of one collection: 25 colors, like the original family print."""
+
+    def draw(c, palette):
+        w, h, edge, gap = 576, 720, 48, 10
+        rect(c, 0, 0, w, h, PAPER)
+        label(c, "Los Angeles", edge - 1, 98, "Display", 58, INK, -1)
+        label(c, group, w - edge, 85, "MonoMedium", 9.5, INK, align="right")
+        label(c, "25 colors", w - edge, 98, "Mono", 8.5, "#525961", align="right")
+        line(c, edge, 121, w - edge, 121, 1.1, INK)
+        cell = (w - 2 * edge - 4 * gap) / 5
+        for i, name in enumerate(palette.groups[group]):
+            x, y = edge + i % 5 * (cell + gap), 139 + i // 5 * 105
+            swatch(c, x, y, cell, 76, palette.colors[name])
+            size = min(8.2, cell / width(name, "Grotesk", 1))
+            label(c, name, x, y + 87, "Grotesk", size, INK, limit=cell)
+            label(c, palette.colors[name], x, y + 96.5, "Mono", 6.6, "#525961")
+        label(c, "hues.la", w - edge, 689, "Grotesk", 8, "#525961", align="right")
+
+    return draw
+
+
+def pixel_sun(c, x, y, size, palette):
+    for j, row in enumerate(sunset_grid()):
+        for i, band in enumerate(row):
+            if band is not None:
+                # Overlap neighbors slightly to hide antialiasing seams.
+                rect(c, x + i * size, y + j * size, size + 0.2, size + 0.2, palette.colors[BANDS[band]])
+
+
+def social_home(c, palette):
+    w, h = SOCIAL
+    rect(c, 0, 0, w, h, PAPER)
+    pixel_sun(c, 628, 210, 8, palette)
+    label(c, "hues", 60, 246, "Bold", 170, INK, -7)
+    label(c, ".la", 60 + width("hues", "Bold", 170, -7) - 7, 246, "Bold", 170, palette.colors["Angels Flight"], -7)
+    for i, text in enumerate(("A field guide to", "Los Angeles in 75 colors")):
+        label(c, text, 68, 340 + 48 * i, "Grotesk", 38, INK, -0.8)
+    for i, color in enumerate(palette.colors.values()):
+        rect(c, i * w / 75, 490, w / 75 + 0.2, h - 490, color)
+
+
+def social_card(card):
+    def draw(c, palette):
+        w, h = SOCIAL
+        rect(c, 0, 0, w, h, WHITE)
+        c.saveState()
+        c.translate(944, H - 52)
+        c.scale(2.5, 2.5)
+        c.translate(0, -H)
+        stamp(PrintPen(c), card.motif, palette.colors[card.stamp])
+        c.restoreState()
+        lines = split_name(card.title, "Display", 104, 780, -1)
+        for i, text in enumerate(lines):
+            label(c, text, 58, 250 - 100 * (len(lines) - 1 - i), "Display", 104, INK, -1, limit=840)
+        gap = 14
+        cell = (w - 120 - 4 * gap) / 5
+        for i, name in enumerate(card.names):
+            swatch(c, 60 + i * (cell + gap), 320, cell, 206, palette.colors[name])
+        label(c, "hues.la", 60, 585, "Bold", 30, INK, -0.8)
+        label(c, "Postcards from Los Angeles", w - 60, 585, "Grotesk", 24, "#525961", align="right")
+
+    return draw
+
+
+SOCIAL = (1200, 630)
 
 POSTERS = [
     ("01-spectrum", "Los Angeles | 30 colors", field),
@@ -643,46 +602,54 @@ def comparison(palette, *, out_dir=OUT):
 
 
 def build_prints(palette, *, out_dir=OUT, studio_dir=STUDIO, include_300dpi=True):
-    (out_dir / "pdf").mkdir(parents=True, exist_ok=True)
-    (out_dir / "previews").mkdir(parents=True, exist_ok=True)
-    if include_300dpi:
-        (out_dir / "png-300dpi").mkdir(parents=True, exist_ok=True)
+    folders = ["pdf", "previews", "images", "social"] + (["png-300dpi"] if include_300dpi else [])
+    for folder in folders:
+        (out_dir / folder).mkdir(parents=True, exist_ok=True)
     _require_pdftocairo()
     register_fonts()
 
-    resolutions = (72, 300) if include_300dpi else (72,)
-    raster_jobs = []
+    jobs = []
     if include_300dpi:
         comparison(palette, out_dir=out_dir)
 
-    all_posters = [
-        *POSTERS,
-        ("03-css-light", "los-angeles.css | 75 colors | Light", atlas_light),
-        ("03-css-variables", "los-angeles.css | 75 CSS variables", atlas_variables),
+    def page(draw):
+        return lambda c: draw(c, palette)
+
+    prints = [
+        *((stem, title, draw, (W, H)) for stem, title, draw in POSTERS),
+        ("03-css-light", "los-angeles.css | 75 colors | Light", atlas_light, (W, H)),
+        ("03-css-variables", "los-angeles.css | 75 CSS variables", atlas_variables, (W, H)),
+        *(
+            (slug, f"Los Angeles | {group} | 8 x 10", collection_print(group), (576, 720))
+            for group, slug in COLLECTIONS.items()
+        ),
     ]
-    for stem, title, draw in all_posters:
-        export(
-            stem,
-            title,
-            [lambda c, draw=draw: draw(c, palette)],
-            out_dir=out_dir,
-            raster_jobs=raster_jobs,
-            resolutions=resolutions,
-        )
-    export(
+    for stem, title, draw, size in prints:
+        pdf = export(stem, title, [page(draw)], out_dir=out_dir, size=size)
+        jobs.append(raster_command(pdf, out_dir / "previews" / stem, dpi=72))
+        if include_300dpi:
+            jobs.append(raster_command(pdf, out_dir / "png-300dpi" / stem, dpi=300))
+        if stem in {"03-css-variables", "04-postcards", *COLLECTIONS.values()}:
+            jobs.append(raster_command(pdf, out_dir / "images" / stem, pixels=900))
+    fronts = export(
         "postcard-fronts-6x4",
         "Postcards from Los Angeles | 6 x 4",
         [front(palette, i) for i in range(len(CARDS))],
         out_dir=out_dir,
         size=(432, 288),
-        resolutions=(),
     )
-    build_web(palette, out_dir=out_dir, studio_dir=studio_dir)
+    jobs.append(raster_command(fronts, out_dir / "images/postcard-fronts-6x4", pixels=900))
 
-    if raster_jobs:
-        workers = min(len(raster_jobs), os.cpu_count() or 4)
-        with ThreadPoolExecutor(max_workers=workers) as pool:
-            list(pool.map(lambda cmd: run(cmd, check=True), raster_jobs))
+    social = [("social-home", "hues.la", social_home)]
+    social += [(f"social-{card.slug}", card.title, social_card(card)) for card in CARDS]
+    for stem, title, draw in social:
+        pdf = export(stem, title, [page(draw)], out_dir=out_dir, size=SOCIAL, folder="social")
+        jobs.append(raster_command(pdf, out_dir / "images" / stem, pixels=SOCIAL[0]))
+
+    with ThreadPoolExecutor(max_workers=min(len(jobs), os.cpu_count() or 4)) as pool:
+        list(pool.map(lambda cmd: run(cmd, check=True), jobs))
+    # The website copies the finished PDFs and images.
+    build_web(palette, out_dir=out_dir, studio_dir=studio_dir)
 
 
 def main(argv=None):
