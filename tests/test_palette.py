@@ -104,13 +104,9 @@ class PaletteTest(unittest.TestCase):
 
     def test_pages_links_and_metadata(self):
         out = self.root / "output"
-        for name in ("pdf", "images"):
-            (out / name).mkdir(parents=True)
-        for _, _, pdf, _, image, _ in web.PRINTS:
-            (out / "pdf" / pdf).write_bytes(b"%PDF-test")
-            (out / "images" / image).write_bytes(b"png")
-        for name in ("home", *(card.slug for card in web.CARDS)):
-            (out / f"images/social-{name}.png").write_bytes(b"png")
+        for source, _ in web.print_files():
+            (out / source).parent.mkdir(parents=True, exist_ok=True)
+            (out / source).write_bytes(b"test")
         pal = palette.load_palette()
         static = self.root / "static"
         web.update_static(pal, out, static)

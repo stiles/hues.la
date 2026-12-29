@@ -17,6 +17,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from io import BytesIO
+from itertools import groupby
 from math import cos, pi, sin
 from pathlib import Path
 from subprocess import run
@@ -24,10 +25,12 @@ from subprocess import run
 if __package__:
     from .palette import CSV_PATH, WHITE, is_pale, load_palette, type_color
     from .stamps import stamp
+    from .sunset import BANDS, sunset_grid
     from .web import CARDS, COLLECTIONS, OUT, STATIC, STUDIO, build_web, update_static
 else:
     from palette import CSV_PATH, WHITE, is_pale, load_palette, type_color
     from stamps import stamp
+    from sunset import BANDS, sunset_grid
     from web import CARDS, COLLECTIONS, OUT, STATIC, STUDIO, build_web, update_static
 
 W, H = 20 * 72, 30 * 72
@@ -379,9 +382,11 @@ def export(stem, title, pages, *, out_dir=OUT, size=(W, H), folder="pdf"):
     return target
 
 
-def raster_command(pdf, target, *, dpi=None, pixels=None):
+def raster_command(pdf, target, *, dpi=None, pixels=None, transparent=False):
     """Render page one at a resolution or an exact pixel width."""
     scale = ["-r", str(dpi)] if dpi else ["-scale-to-x", str(pixels), "-scale-to-y", "-1"]
+    if transparent:
+        scale.append("-transp")
     return ["pdftocairo", "-singlefile", "-png", *scale, str(pdf), str(target)]
 
 
@@ -564,6 +569,64 @@ POSTERS = [
 ]
 
 
+# The die-cut sunset sticker.
+STICKER_WIDTH = 4 * 72
+# Everything below is in sunset pixels: the art is 64 wide and 35 tall.
+# Wide enough to keep the tall palm, which leans past the sun, off the cut line.
+STICKER_BORDER = 4.8
+STICKER_HALO = 1.25
+STICKER_TYPE = 16.5
+STICKER_BASELINE = 38
+STICKER_TRACKING = -0.042 * STICKER_TYPE
+STICKER_PIXEL = STICKER_WIDTH / (64 + 2 * STICKER_BORDER)
+STICKER_SIZE = (STICKER_WIDTH, (STICKER_BASELINE - 3 + 2 * STICKER_BORDER) * STICKER_PIXEL)
+
+
+def sticker(c, palette):
+    sky = [palette.colors[name] for name in BANDS]
+    accent = palette.colors["Angels Flight"]
+    white = _print_libs()["HexColor"]("#FFFFFF")
+    c.translate(0, H)
+    c.scale(STICKER_PIXEL, STICKER_PIXEL)
+    c.translate(STICKER_BORDER, 3 - H - STICKER_BORDER)
+    c.setLineJoin(1)
+    c.setLineCap(1)
+    x = 32 - width("hues.la", "Bold", STICKER_TYPE, STICKER_TRACKING) / 2
+
+    # The white die-cut shape: the sun, squared off at the baseline, grown by the border.
+    c.setStrokeColor(white)
+    c.setFillColor(white)
+    c.setLineWidth(2 * STICKER_BORDER)
+    back = c.beginPath()
+    back.moveTo(64, H - STICKER_BASELINE)
+    back.lineTo(64, H - 35)
+    back.arcTo(0, H - 67, 64, H - 3, 0, 180)
+    back.lineTo(0, H - STICKER_BASELINE)
+    back.close()
+    c.drawPath(back, stroke=1, fill=1)
+
+    for y, row in enumerate(sunset_grid()):
+        u = 0
+        for band, cells in groupby(row):
+            w = len(list(cells))
+            if band is not None:
+                # Overlap the row below so no hairlines show between pixels.
+                rect(c, u, y, w, 1.04 if y < 34 else 1, sky[band])
+            u += w
+
+    # The halo, plus a strip that clears stray pixels from inside the letters.
+    c.setStrokeColor(white)
+    c.setFillColor(white)
+    c.setLineWidth(2 * STICKER_HALO)
+    c.setFont("Bold", STICKER_TYPE)
+    c.drawString(x, H - STICKER_BASELINE, "hues.la", charSpace=STICKER_TRACKING, mode=2)
+    length = width("hues.la", "Bold", STICKER_TYPE, STICKER_TRACKING)
+    rect(c, x + 1, STICKER_BASELINE - 0.5 * STICKER_TYPE, length - 2, 0.5 * STICKER_TYPE, "#FFFFFF")
+    label(c, "hues", x, STICKER_BASELINE, "Bold", STICKER_TYPE, INK, STICKER_TRACKING)
+    x += width("hues", "Bold", STICKER_TYPE, STICKER_TRACKING) + STICKER_TRACKING
+    label(c, ".la", x, STICKER_BASELINE, "Bold", STICKER_TYPE, accent, STICKER_TRACKING)
+
+
 def comparison(palette, *, out_dir=OUT):
     # Draw the four poster designs together for a quick wall-scale comparison.
     libs = _print_libs()
@@ -628,6 +691,10 @@ def build_prints(palette, *, out_dir=OUT, studio_dir=STUDIO, include_300dpi=True
         size=(432, 288),
     )
     jobs.append(raster_command(fronts, out_dir / "images/postcard-fronts-6x4", pixels=900))
+
+    pdf = export("hues-la-sticker", "hues.la sunset sticker", [page(sticker)], out_dir=out_dir, size=STICKER_SIZE)
+    jobs.append(raster_command(pdf, out_dir / "pdf/hues-la-sticker", dpi=600, transparent=True))
+    jobs.append(raster_command(pdf, out_dir / "images/hues-la-sticker", pixels=900, transparent=True))
 
     social = [("social-home", "hues.la", social_home)]
     social += [(f"social-{card.slug}", card.title, social_card(card)) for card in CARDS]
