@@ -18,7 +18,7 @@ Updated December 29, 2026. The site soft launched at [hues.la](https://hues.la) 
 
 **Next steps**
 
-1. Matt gets feedback on the colors from people who live in Los Angeles and makes a test print. The bridge green, Vincent Thomas `#3AA37A`, is the least certain color.
+1. Matt gets feedback on the colors from people who live in Los Angeles and makes a test print.
 2. Make any color changes that come out of that, then announce the site widely. Names, colors and palette links stay fixed from then on.
 
 **Decisions to keep**
@@ -83,7 +83,7 @@ The [full palette](output/previews/03-css-light.png) keeps 25 colors per collect
 | Bradbury Building       | Antique bronze   | `#796044` |
 | Getty Center            | Travertine       | `#CDB994` |
 | USS Iowa                | Navy gray        | `#6F787F` |
-| Vincent Thomas          | Bridge green     | `#3AA37A` |
+| Vincent Thomas          | Bridge green     | `#3F927C` |
 | Freeway Signs           | Sign green       | `#006B54` |
 | The Wiltern             | Blue-green       | `#2FA39A` |
 
@@ -91,7 +91,7 @@ The [full palette](output/previews/03-css-light.png) keeps 25 colors per collect
 - **Golden Hour** adds East LA Mural, Tehrangeles Saffron and Santa Monica Pier. Jacaranda replaces Jacaranda Season. Valley Crape Myrtle combines The Valley with the pink from Bougainvillea. Elote Cart, Cabrillo Beach and Thai Tea (formerly Thai Town) leave this draft.
 - **After Dark** adds Mooncake (Monterey Park), Sepulveda Pass and South Seas, the [Reseda apartments](https://www.discoverlosangeles.com/things-to-do/south-seas-apartments). Koreatown moves here in gochujang red `#B43B43`. The Wiltern is the stamp on “Koreatown, bumper to bumper.” Palm Silhouettes and Koreatown Neon leave the palette.
 - **Bradbury Building** replaces Dodger Blue in After Dark. Dodger Stadium stays in Daytime with the official Dodger blue, `#005A9C`.
-- **Palette scenes** brought in five colors. In Golden Hour, Getty Center, USS Iowa and Vincent Thomas replace Lakers Gold, Catalina at Dusk and Fruit Cart Mango. In After Dark, Freeway Signs and The Wiltern replace Marine Layer and Bacon Dogs. The new hex codes are estimates, not official paint colors. The Port of LA describes the bridge towers as dark green, but photos range from dark to minty.
+- **Palette scenes** brought in five colors. In Golden Hour, Getty Center, USS Iowa and Vincent Thomas replace Lakers Gold, Catalina at Dusk and Fruit Cart Mango. In After Dark, Freeway Signs and The Wiltern replace Marine Layer and Bacon Dogs. The new hex codes are estimates, not official paint colors. Vincent Thomas changed from `#3AA37A` to `#3F927C` on December 29, based on the sunlit tower steel in seven daylight photos. The paint is probably Caltrans [Iridescent Green, PWB-169F](https://dot.ca.gov/-/media/dot-media/programs/engineering/documents/mets/2526-pwb-169f-a11y.pdf), but the specification doesn’t name the bridge or give color values, only a chip at the Caltrans lab.
 - **LAPD Helicopter** replaces Helicopter Spotlight. The blue-black `#151B22` draws on the [black-and-white paint scheme](https://www.lapdonline.org/newsroom/helicopters-become-black-and-whites-in-the-sky/) and closes the final row of After Dark. These are personal color choices.
 
 ### Website and labels
@@ -138,7 +138,7 @@ Keep Paco’s Tacos unchanged because it comes from the original family print. K
 - Keep the warm paper background, swatches and three collections: Daytime, Golden Hour and After Dark.
 - Keep names and hex codes outside the swatches on the website and the main poster.
 - Search, copying and CSS downloads already work. Keep the main download at `/los-angeles.css`.
-- Keep the five colors in each palette distinct and tied to the scene. In every set, the closest pair is at least 11 apart by CIEDE2000. In a simulation of red-green color blindness, every set stays at about 9 or higher except “I’m 20 minutes out” (6.8, The 405 and Freeway Signs).
+- Keep the five colors in each palette distinct and tied to the scene. In every set, the closest pair is at least 11 apart by CIEDE2000. In a simulation of red-green color blindness, every set stays at about 9 or higher except “I’m 20 minutes out” (6.8, The 405 and Freeway Signs) and “A battleship in San Pedro” (7.2, USS Iowa and Vincent Thomas).
 - Publish the unprefixed stylesheet from [output/site/los-angeles.css](output/site/los-angeles.css).
 - Keep the original family gift and [other design studies](output/comparison.png) in the studio archive unless the family wants to publish them. Agree on family credit before adding names or photos.
 - If the number of colors changes, update the counts in the site, package and prints, and check the poster layout.
