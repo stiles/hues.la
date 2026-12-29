@@ -18,11 +18,12 @@ Updated December 29, 2026. The site soft launched at [hues.la](https://hues.la) 
 
 **Next steps**
 
-1. Matt gets feedback on the colors from people who live in Los Angeles and makes a test print.
-2. Make any color changes that come out of that, then announce the site widely. Names, colors and palette links stay fixed from then on.
+1. Matt announces the site widely. Locals gave feedback on the colors on December 29, with no complaints, and the colors are final.
+2. Make a test print. Layout or type fixes can still go out after launch.
 
 **Decisions to keep**
 
+- Published names, CSS variables, colors and palette links are final. People may have copied or linked to them.
 - Palette lines describe scenes Angelenos know. Don’t write invented first-person memories. The About page is the personal part of the site, and Matt edits it.
 - Every color in a palette should belong to its scene, even if that means changing the main 75.
 - Descriptions stay closed until someone clicks a color’s name or a search matches the text. Keep the type small, let lines run the full width and underline the name in its color. Matt doesn’t want a color strip on the left edge.
@@ -33,7 +34,7 @@ Updated December 29, 2026. The site soft launched at [hues.la](https://hues.la) 
 
 Decisions and reviews, roughly in order:
 
-- [ ] Show the [updated palette](output/previews/03-css-light.png) to a few people who live in Los Angeles and finalize the colors before launch. These pairs are the closest by CIEDE2000 distance, where lower is closer: Hollywood Sign and June Gloom (2.1), Piñata District and Olvera Street (2.3), Paco’s Tacos and 405 Brake Lights (3.4), Boyle Heights and Angels Flight (3.4), June Gloom and City Hall (3.5), Baldwin Hills and Elysian Park (3.6).
+- [x] Show the [updated palette](output/previews/03-css-light.png) to a few people who live in Los Angeles and finalize the colors before launch. These pairs are the closest by CIEDE2000 distance, where lower is closer: Hollywood Sign and June Gloom (2.1), Piñata District and Olvera Street (2.3), Paco’s Tacos and 405 Brake Lights (3.4), Boyle Heights and Angels Flight (3.4), June Gloom and City Hall (3.5), Baldwin Hills and Elysian Park (3.6).
 - [x] Confirm the purpose of the postcards. On the website they are now Palettes: eight sets of five colors, based on scenes Angelenos know, for people to use in their own projects. The printed postcards use the same titles, colors and stamps but leave off the text so people can write their own on the back.
 - [x] Replace the first-person postcard notes in `CARDS` in [web.py](studio/web.py) with lines about each scene and its colors.
 - [x] Edit the [About page](studio/site/about.html). Confirm the family is comfortable with how it mentions the gift. It uses no names or photos.
@@ -49,7 +50,6 @@ Decisions and reviews, roughly in order:
 - [x] Try the site in Safari on a real phone, including the share sheet.
 - [x] Check social previews across platforms.
 - [x] Confirm that visits appear in Google Analytics.
-- [ ] From the wide launch on, keep published variable names, colors and palette links unchanged.
 
 ### Done
 
