@@ -241,6 +241,8 @@ class Site:
             "layout.html",
             ROOT=root,
             TITLE=escape(title),
+            # Link previews already show the site's address.
+            SHARE_TITLE=escape(title.removesuffix(" · hues.la")),
             DESCRIPTION=escape(description),
             INDEXING=indexing,
             IMAGE=f"{SITE_URL}images/social-{image}.png",

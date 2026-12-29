@@ -20,7 +20,7 @@ Updated December 29, 2026. The site soft launched at [hues.la](https://hues.la) 
 
 1. Matt gets feedback on the colors from people who live in Los Angeles and makes a test print. The bridge green, Vincent Thomas `#3AA37A`, is the least certain color.
 2. Test the live site in Safari and on a real phone. In Safari, the browser’s own find may not open closed descriptions, but the site’s search box should.
-3. Send a palette link in Messages and try a social preview checker. Confirm that visits appear in Google Analytics.
+3. Try a social preview checker. Palette links already preview correctly in Messages. Confirm that visits appear in Google Analytics.
 
 **Decisions to keep**
 
@@ -46,7 +46,8 @@ Decisions and reviews, roughly in order:
 - [x] Add an npm workflow and [Vercel settings](vercel.json).
 - [x] Deploy to Vercel.
 - [x] Connect `hues.la`, which is registered through Namecheap. Preserve existing DNS records that the site doesn’t need to change.
-- [ ] After connecting the domain, test a palette link in Messages and a social preview checker. Try the site on a real phone, including the share sheet.
+- [x] Test a palette link in Messages.
+- [ ] Test a social preview checker. Try the site on a real phone, including the share sheet.
 - [ ] From the wide launch on, keep published variable names, colors and palette links unchanged.
 
 ### Done

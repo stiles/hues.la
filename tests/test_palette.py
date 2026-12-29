@@ -155,6 +155,8 @@ class PaletteTest(unittest.TestCase):
         self.assertEqual(sitemap.count("<loc>"), 3 + len(web.CARDS))
         self.assertNotIn("404", sitemap)
         traffic = (site / "palettes/im-20-minutes-out/index.html").read_text(encoding="utf-8")
+        self.assertIn("<title>“I’m 20 minutes out” · hues.la</title>", traffic)
+        self.assertIn('property="og:title" content="“I’m 20 minutes out”"', traffic)
         self.assertIn("--stripes: linear-gradient", traffic)
         self.assertEqual(traffic.count('<span class="hex">'), 5)
 
