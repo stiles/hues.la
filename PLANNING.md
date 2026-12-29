@@ -13,14 +13,13 @@ Updated December 29, 2026. The site soft launched at [hues.la](https://hues.la) 
 **Where things stand**
 
 - The website, prints and CSS package match the current colors. Finished PDFs and images are committed in `static/`, so a fresh clone can build the whole site without the Mac fonts. See [Build](#build).
-- The unit tests pass. The live site also passed checks in Chromium and WebKit, Safari’s engine, at phone and desktop widths. Safari itself and real phones are untested, and nothing has been test printed.
+- The unit tests pass. The live site also passed checks in Chromium and WebKit, Safari’s engine, at phone and desktop widths. Matt confirmed that Safari and the share sheet work on a phone. Nothing has been test printed.
 - The descriptions are fact-checked. Running `factcheck.py` without `--only` will check the Guava Paleta row again and cost about $0.20. Pass `--only "Name"` to check a single color.
 
 **Next steps**
 
 1. Matt gets feedback on the colors from people who live in Los Angeles and makes a test print. The bridge green, Vincent Thomas `#3AA37A`, is the least certain color.
-2. Test the live site in Safari and on a real phone. In Safari, the browser’s own find may not open closed descriptions, but the site’s search box should.
-3. Try a social preview checker. Palette links already preview correctly in Messages. Confirm that visits appear in Google Analytics.
+2. Try a social preview checker. Palette links already preview correctly in Messages. Confirm that visits appear in Google Analytics.
 
 **Decisions to keep**
 
@@ -47,7 +46,8 @@ Decisions and reviews, roughly in order:
 - [x] Deploy to Vercel.
 - [x] Connect `hues.la`, which is registered through Namecheap. Preserve existing DNS records that the site doesn’t need to change.
 - [x] Test a palette link in Messages.
-- [ ] Test a social preview checker. Try the site on a real phone, including the share sheet.
+- [x] Try the site in Safari on a real phone, including the share sheet.
+- [ ] Test a social preview checker.
 - [ ] From the wide launch on, keep published variable names, colors and palette links unchanged.
 
 ### Done
