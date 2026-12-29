@@ -152,11 +152,21 @@ PRINTS = [
         "hues-la-sticker.png",
         546,
     ),
+    (
+        "Sunset sticker, small logo",
+        "4 × 2.5 inches, with the whole sunset showing and small type in the white border.",
+        "hues-la-sticker-small-logo.pdf",
+        "prints/hues-la-sticker-small-logo.pdf",
+        "hues-la-sticker-small-logo.png",
+        565,
+    ),
 ]
 
-# The sticker also comes as a transparent 600-DPI PNG, which sticker shops use to set the cut line.
-STICKER = "prints/hues-la-sticker.pdf"
-STICKER_PNG = "prints/hues-la-sticker.png"
+# Stickers also come as transparent 600-DPI PNGs, which sticker shops use to set the cut line.
+STICKERS = {
+    "prints/hues-la-sticker.pdf": "prints/hues-la-sticker.png",
+    "prints/hues-la-sticker-small-logo.pdf": "prints/hues-la-sticker-small-logo.png",
+}
 
 
 def render_variables(template, variables):
@@ -280,9 +290,9 @@ def prints_page():
     for i, (title, note, _, href, image, height) in enumerate(PRINTS):
         name = href.rsplit("/", 1)[-1]
         lazy = "" if i < 3 else ' loading="lazy"'
-        sticker = href == STICKER
+        sticker = STICKERS.get(href)
         png = (
-            f'\n    <a class="get" href="../{STICKER_PNG}" download="{STICKER_PNG.rsplit("/", 1)[-1]}" '
+            f'\n    <a class="get" href="../{sticker}" download="{sticker.rsplit("/", 1)[-1]}" '
             f'aria-label="Download PNG: {escape(title)}">Download PNG</a>'
             if sticker
             else ""
@@ -358,7 +368,7 @@ def prints_fingerprint(palette):
 def print_files():
     """Where each finished file sits in output/ and on the site."""
     files = [(f"pdf/{pdf}", href) for _, _, pdf, href, _, _ in PRINTS]
-    files.append(("pdf/hues-la-sticker.png", STICKER_PNG))
+    files += [(f"pdf/{png.rsplit('/', 1)[-1]}", png) for png in STICKERS.values()]
     images = [image for *_, image, _ in PRINTS]
     images += [f"social-{name}.png" for name in ("home", *(card.slug for card in CARDS))]
     return files + [(f"images/{name}", f"images/{name}") for name in images]
@@ -455,7 +465,7 @@ def build_web(palette=None, *, out_dir=OUT, studio_dir=STUDIO, csv_path=CSV_PATH
     pages.page(
         "prints/",
         "Prints · hues.la",
-        "Free Los Angeles color posters, postcards and a sunset sticker to download and print.",
+        "Free Los Angeles color posters, postcards and sunset stickers to download and print.",
         prints_page(),
     )
     pages.page(

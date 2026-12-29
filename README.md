@@ -18,7 +18,7 @@ All source files live in `studio/`. Everything generated goes to `output/` (giti
 | `studio/sunset.py` | Draws the 64 × 35 pixel sunset SVG from nine colors in the palette. |
 | `studio/web.py` | Holds the palette and print definitions. The eight palettes are also the printed postcards. Builds `output/site/` (homepage, one page per palette, Prints, About, 404, sitemap and robots.txt) and `output/package/` using the Python standard library only. |
 | `studio/package/` | Static metadata (`package.json`, `README.md`) copied into `output/package/` alongside `los-angeles.css` and `colors.json`. |
-| `studio/print.py` | Builds the PDF posters, postcards and sticker (`output/pdf/`), 72-DPI previews (`output/previews/`), 300-DPI PNGs (`output/png-300dpi/`), social and print preview images (`output/images/`), `output/comparison.png`, and the web build. Copies the files the site needs to `static/`. |
+| `studio/print.py` | Builds the PDF posters, postcards and stickers (`output/pdf/`), 72-DPI previews (`output/previews/`), 300-DPI PNGs (`output/png-300dpi/`), social and print preview images (`output/images/`), `output/comparison.png`, and the web build. Copies the files the site needs to `static/`. |
 | `studio/dev.py` | Serves the site locally, rebuilds it when a source file changes and reloads the browser. |
 | `static/` | Finished PDFs and images for the site, plus a fingerprint of the colors and palettes they show. Written by `studio/print.py`. |
 | `package.json`, `vercel.json` | npm commands and Vercel settings. There are no npm dependencies to install. |

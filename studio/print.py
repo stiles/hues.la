@@ -21,6 +21,7 @@ from itertools import groupby
 from math import cos, pi, sin
 from pathlib import Path
 from subprocess import run
+from typing import NamedTuple
 
 if __package__:
     from .palette import CSV_PATH, WHITE, is_pale, load_palette, type_color
@@ -569,62 +570,81 @@ POSTERS = [
 ]
 
 
-# The die-cut sunset sticker.
+class Sticker(NamedTuple):
+    """A die-cut sunset sticker, measured in sunset pixels. The art is 64 wide and 35 tall."""
+
+    type_size: float
+    baseline: float
+    halo: float
+    base: float  # Where the white shape ends, before the border is added.
+
+    @property
+    def size(self):
+        return STICKER_WIDTH, (self.base - 3 + 2 * STICKER_BORDER) * STICKER_PIXEL
+
+
 STICKER_WIDTH = 4 * 72
-# Everything below is in sunset pixels: the art is 64 wide and 35 tall.
 # Wide enough to keep the tall palm, which leans past the sun, off the cut line.
 STICKER_BORDER = 4.8
-STICKER_HALO = 1.25
-STICKER_TYPE = 16.5
-STICKER_BASELINE = 38
-STICKER_TRACKING = -0.042 * STICKER_TYPE
 STICKER_PIXEL = STICKER_WIDTH / (64 + 2 * STICKER_BORDER)
-STICKER_SIZE = (STICKER_WIDTH, (STICKER_BASELINE - 3 + 2 * STICKER_BORDER) * STICKER_PIXEL)
+STICKERS = {
+    "hues-la-sticker": Sticker(type_size=16.5, baseline=38, halo=1.25, base=38),
+    # Small type in the border, so the whole sunset shows.
+    "hues-la-sticker-small-logo": Sticker(type_size=6.6, baseline=41.4, halo=0, base=39.6),
+}
 
 
-def sticker(c, palette):
-    sky = [palette.colors[name] for name in BANDS]
-    accent = palette.colors["Angels Flight"]
-    white = _print_libs()["HexColor"]("#FFFFFF")
-    c.translate(0, H)
-    c.scale(STICKER_PIXEL, STICKER_PIXEL)
-    c.translate(STICKER_BORDER, 3 - H - STICKER_BORDER)
-    c.setLineJoin(1)
-    c.setLineCap(1)
-    x = 32 - width("hues.la", "Bold", STICKER_TYPE, STICKER_TRACKING) / 2
+def sticker(spec):
+    def draw(c, palette):
+        sky = [palette.colors[name] for name in BANDS]
+        white = _print_libs()["HexColor"](WHITE)
+        size, track = spec.type_size, -0.042 * spec.type_size
+        c.translate(0, H)
+        c.scale(STICKER_PIXEL, STICKER_PIXEL)
+        c.translate(STICKER_BORDER, 3 - H - STICKER_BORDER)
+        c.setLineJoin(1)
+        c.setLineCap(1)
 
-    # The white die-cut shape: the sun, squared off at the baseline, grown by the border.
-    c.setStrokeColor(white)
-    c.setFillColor(white)
-    c.setLineWidth(2 * STICKER_BORDER)
-    back = c.beginPath()
-    back.moveTo(64, H - STICKER_BASELINE)
-    back.lineTo(64, H - 35)
-    back.arcTo(0, H - 67, 64, H - 3, 0, 180)
-    back.lineTo(0, H - STICKER_BASELINE)
-    back.close()
-    c.drawPath(back, stroke=1, fill=1)
+        # The white die-cut shape: the sun, squared off at the base, grown by the border.
+        c.setStrokeColor(white)
+        c.setFillColor(white)
+        c.setLineWidth(2 * STICKER_BORDER)
+        back = c.beginPath()
+        back.moveTo(64, H - spec.base)
+        back.lineTo(64, H - 35)
+        back.arcTo(0, H - 67, 64, H - 3, 0, 180)
+        back.lineTo(0, H - spec.base)
+        back.close()
+        c.drawPath(back, stroke=1, fill=1)
 
-    for y, row in enumerate(sunset_grid()):
-        u = 0
-        for band, cells in groupby(row):
-            w = len(list(cells))
-            if band is not None:
-                # Overlap the row below so no hairlines show between pixels.
-                rect(c, u, y, w, 1.04 if y < 34 else 1, sky[band])
-            u += w
+        grid = sunset_grid()
+        for y, row in enumerate(grid):
+            u = 0
+            for band, cells in groupby(row):
+                w = len(list(cells))
+                if band is not None:
+                    # Overlap the pixels to the right and below so no hairlines show between them.
+                    right = 0.04 if u + w < 64 and row[u + w] is not None else 0
+                    below = 0.04 if y < 34 and None not in grid[y + 1][u : u + w] else 0
+                    rect(c, u, y, w + right, 1 + below, sky[band])
+                u += w
 
-    # The halo, plus a strip that clears stray pixels from inside the letters.
-    c.setStrokeColor(white)
-    c.setFillColor(white)
-    c.setLineWidth(2 * STICKER_HALO)
-    c.setFont("Bold", STICKER_TYPE)
-    c.drawString(x, H - STICKER_BASELINE, "hues.la", charSpace=STICKER_TRACKING, mode=2)
-    length = width("hues.la", "Bold", STICKER_TYPE, STICKER_TRACKING)
-    rect(c, x + 1, STICKER_BASELINE - 0.5 * STICKER_TYPE, length - 2, 0.5 * STICKER_TYPE, "#FFFFFF")
-    label(c, "hues", x, STICKER_BASELINE, "Bold", STICKER_TYPE, INK, STICKER_TRACKING)
-    x += width("hues", "Bold", STICKER_TYPE, STICKER_TRACKING) + STICKER_TRACKING
-    label(c, ".la", x, STICKER_BASELINE, "Bold", STICKER_TYPE, accent, STICKER_TRACKING)
+        length = width("hues.la", "Bold", size, track)
+        x = 32 - length / 2
+        if spec.halo:
+            # The strip clears stray pixels from inside the letters.
+            c.setStrokeColor(white)
+            c.setFillColor(white)
+            c.setLineWidth(2 * spec.halo)
+            c.setFont("Bold", size)
+            c.drawString(x, H - spec.baseline, "hues.la", charSpace=track, mode=2)
+            inset = 0.06 * size
+            rect(c, x + inset, spec.baseline - 0.5 * size, length - 2 * inset, 0.5 * size, WHITE)
+        label(c, "hues", x, spec.baseline, "Bold", size, INK, track)
+        x += width("hues", "Bold", size, track) + track
+        label(c, ".la", x, spec.baseline, "Bold", size, palette.colors["Angels Flight"], track)
+
+    return draw
 
 
 def comparison(palette, *, out_dir=OUT):
@@ -692,9 +712,10 @@ def build_prints(palette, *, out_dir=OUT, studio_dir=STUDIO, include_300dpi=True
     )
     jobs.append(raster_command(fronts, out_dir / "images/postcard-fronts-6x4", pixels=900))
 
-    pdf = export("hues-la-sticker", "hues.la sunset sticker", [page(sticker)], out_dir=out_dir, size=STICKER_SIZE)
-    jobs.append(raster_command(pdf, out_dir / "pdf/hues-la-sticker", dpi=600, transparent=True))
-    jobs.append(raster_command(pdf, out_dir / "images/hues-la-sticker", pixels=900, transparent=True))
+    for stem, spec in STICKERS.items():
+        pdf = export(stem, "hues.la sunset sticker", [page(sticker(spec))], out_dir=out_dir, size=spec.size)
+        jobs.append(raster_command(pdf, out_dir / "pdf" / stem, dpi=600, transparent=True))
+        jobs.append(raster_command(pdf, out_dir / "images" / stem, pixels=900, transparent=True))
 
     social = [("social-home", "hues.la", social_home)]
     social += [(f"social-{card.slug}", card.title, social_card(card)) for card in CARDS]
